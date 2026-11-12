@@ -168,6 +168,9 @@ Plantilles
 ```
 
 - Llista de projectes locals des de `PROJECTS` (`deleted = 'NO' AND gallery IS NULL`).
+- Les còpies dels reptes es guarden amb `gallery = 'reptes:<plantilla>'`: queden fora
+  d'«Els meus projectes», la targeta del repte mostra una marca de fet i reobrir-la
+  reprén la còpia.
 - Accions: obrir, renombrar, duplicar, esborrar (marcar `deleted = 'YES'`), exportar,
   importar.
 - **Autoguardat** amb `autoSaveInterval` (per defecte 30000 ms).

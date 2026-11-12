@@ -333,6 +333,20 @@ ul#settings.reference {
     height: 84%;
 }
 
+/* junior: repte fet (te una copia guardada a la pestanya Reptes) */
+.htmlcontents.help.reptes .samplethumb.done::after {
+    content: '';
+    position: absolute;
+    top: ${2 * scaleMultiplier}px;
+    right: 4%;
+    width: ${css_vh(6)};
+    height: ${css_vh(6)};
+    background: url('../assets/lobby/reptesDone.svg') no-repeat center;
+    background-size: 100%;
+    pointer-events: none;
+    z-index: 2;
+}
+
 /* Localization menu */
 h1.localizationtitle {
     font-family: Roboto;

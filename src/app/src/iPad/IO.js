@@ -250,6 +250,9 @@ export default class IO {
         if (obj.thumbnail) {
             addValue('thumbnail', JSON.stringify(obj.thumbnail));
         }
+        if (obj.gallery) {
+            addValue('gallery', obj.gallery);
+        }
         json.stmt = 'insert into ' + database + ' (' + keylist.toString() + ') values (' + values + ')';
         iOS.stmt(json, fcn);
         function addValue (key, str) {

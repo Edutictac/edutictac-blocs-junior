@@ -337,15 +337,17 @@ export default class UI {
                 var newName = jsonData.name;
                 Project.metadata.name = newName;
                 // Create the new project
+                var gallery = ScratchJr.storyStarterGallery();
                 IO.createProject({
                     name: newName,
                     version: ScratchJr.version,
-                    mtime: (new Date()).getTime().toString()
+                    mtime: (new Date()).getTime().toString(),
+                    gallery: gallery
                 }, function (md5) {
                     Project.metadata.id = md5;
                     ScratchJr.currentProject = md5;
                     ScratchJr.editmode = 'edit';
-                    Project.metadata.gallery = '';
+                    Project.metadata.gallery = gallery || '';
                     // junior: si no s'ha reanomenat, conserva el nom traduit de la plantilla
                     if (projectNameTextInput.value == rawName) {
                         projectNameTextInput.value = newName;

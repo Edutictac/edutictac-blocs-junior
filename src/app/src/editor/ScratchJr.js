@@ -48,6 +48,8 @@ let dragginLayer = 7000;
 
 let currentProject;
 let editmode;
+// junior: galeria d'origen d'una plantilla en mode storyStarter ('reptes' o buit)
+let starterGallery = '';
 
 let isDebugging = false;
 let time;
@@ -141,6 +143,15 @@ export default class ScratchJr {
         editmode = newEditmode;
     }
 
+    // junior: valor de gallery per a la copia d'una plantilla. Els reptes es guarden
+    // amb 'reptes:<plantilla>' perque no apareguen a "Els meus projectes".
+    static storyStarterGallery () {
+        if (!starterGallery) {
+            return undefined;
+        }
+        return currentProject ? starterGallery + ':' + currentProject : starterGallery;
+    }
+
     static set time (newTime) {
         time = newTime;
     }
@@ -196,6 +207,7 @@ export default class ScratchJr {
         ScratchJr.log('blocks init', ScratchJr.getTime(), 'sec', BlockSpecs.loadCount);
         currentProject = urlvars.pmd5;
         editmode = urlvars.mode;
+        starterGallery = urlvars.gallery || '';
         libInit();
         Project.init();
         ScratchJr.log('Start ui init', ScratchJr.getTime(), 'sec');
@@ -357,10 +369,12 @@ export default class ScratchJr {
                 var newName = jsonData.name;
                 Project.metadata.name = newName;
                 // Create the new project
+                var gallery = ScratchJr.storyStarterGallery();
                 IO.createProject({
                     name: newName,
                     version: version,
-                    mtime: (new Date()).getTime().toString()
+                    mtime: (new Date()).getTime().toString(),
+                    gallery: gallery
                 }, function (md5) {
                     // Save project data
                     currentProject = md5;
@@ -368,7 +382,7 @@ export default class ScratchJr {
                     editmode = 'edit';
                     // junior: com a UI.handleTextFieldSave; si no, la copia torna a l'ajuda i no a "Els meus projectes"
                     Project.metadata.id = md5;
-                    Project.metadata.gallery = '';
+                    Project.metadata.gallery = gallery || '';
                     Project.prepareToSave(currentProject, onDone);
                 });
             }, true);
@@ -424,7 +438,8 @@ export default class ScratchJr {
             return 'home.html?place=home';
         }
 
-        if (Project.metadata.gallery == 'samples') {
+        if (Project.metadata.gallery == 'samples' ||
+            (Project.metadata.gallery || '').indexOf('reptes:') == 0) {
             return ScratchJr.galleryLink();
         } else {
             return 'home.html?place=home&timestamp=' + new Date().getTime();

@@ -2,6 +2,10 @@
 import { expect } from '@playwright/test';
 
 // Fixa l'idioma i recull errors de pagina i peticions fora de l'origen.
+// L'unic origen extern permes es el giny de compte compartit d'EduTicTac Commons
+// que la portada carrega expressament.
+const ALLOWED_EXTERNAL = /^https:\/\/commons\.edutictac\.es\//;
+
 export async function watch (page, lang = 'ca') {
   const errors = [];
   const external = [];
@@ -11,7 +15,9 @@ export async function watch (page, lang = 'ca') {
   page.on('pageerror', (e) => errors.push(String(e)));
   page.on('request', (r) => {
     const url = r.url();
-    if (!/^(data|blob):/.test(url) && !url.startsWith('http://127.0.0.1:')) external.push(url);
+    if (!/^(data|blob):/.test(url) && !url.startsWith('http://127.0.0.1:') && !ALLOWED_EXTERNAL.test(url)) {
+      external.push(url);
+    }
   });
   return { errors, external };
 }

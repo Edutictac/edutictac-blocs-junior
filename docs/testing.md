@@ -53,6 +53,9 @@ obertura, importació i exportació. Les marcades estan automatitzades (§4).
 ### 3.2 Creació de projecte
 - [x] «Projecte nou» crea un projecte i, amb un bloc afegit, apareix a la llista del lobby.
 - [x] Obrir un repte (mode *storyStarter*) no crea cap projecte fins que es modifica.
+- [x] Un repte modificat es guarda dins la pestanya Reptes (`gallery = 'reptes:<plantilla>'`),
+  no apareix a «Els meus projectes» i la targeta queda marcada com a feta.
+- [x] Reobrir un repte ja fet reprén la còpia guardada (mode `edit`).
 - [ ] Es pot afegir un personatge i un escenari.
 
 ### 3.3 Guardat (autoguardat i persistència)
