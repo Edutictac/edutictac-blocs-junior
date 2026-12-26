@@ -388,6 +388,11 @@ class ElectronDesktopInterface {
             // Automatic playback failed.
             // Show a UI element to let the user manually start playback.
             debugLog(error);
+            // junior: si el navegador bloqueja el so o no el pot carregar, el programa
+            // continua. AbortError nomes vol dir que s'ha parat o tornat a comencar.
+            if (!error || error.name !== "AbortError") {
+              iOS.soundDone(name); // eslint-disable-line no-undef
+            }
           });
       }
     } catch (e) {
@@ -402,6 +407,7 @@ class ElectronDesktopInterface {
 
     if (audioElement) {
       audioElement.pause();
+      audioElement.currentTime = 0; // junior: la vegada seguent sona des del principi
     }
   }
 
