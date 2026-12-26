@@ -22,6 +22,7 @@
 // - media: taula PROJECTFILES de la mateixa base de dades
 // - recursos de text: XHR sincron (com feia el port d'escriptori)
 import md5 from 'blueimp-md5';
+import { currentLang } from './lang.js';
 import {
   stmt as dbStmt,
   query as dbQuery,
@@ -1061,16 +1062,15 @@ async function startTabletInterface() {
 // Avis visible quan el navegador no deixa desar (IndexedDB no respon).
 function showNoStorageWarning() {
   const texts = {
-    ca: 'Aquest navegador no deixa desar: els projectes es perdran en tancar. Prova de recarregar o usa un altre navegador.',
+    ca: 'Este navegador no deixa desar: els projectes es perdran en tancar. Prova de recarregar o usa un altre navegador.',
     es: 'Este navegador no permite guardar: los proyectos se perderán al cerrar. Prueba a recargar o usa otro navegador.',
     en: 'This browser cannot save: projects will be lost when closed. Try reloading or use another browser.'
   };
-  let lang = 'ca';
-  try { lang = localStorage.getItem('localization') || 'ca'; } catch (e) { /* sense emmagatzematge */ }
+  const lang = currentLang();
   const show = () => {
     const bar = document.createElement('div');
     bar.id = 'nostoragewarning';
-    bar.textContent = texts[lang] || texts.ca;
+    bar.textContent = texts[lang];
     bar.style.cssText = 'position:fixed;bottom:0;left:0;right:0;z-index:2147483646;padding:8px 40px 8px 12px;' +
       'background:#c0392b;color:#fff;font:bold 15px sans-serif;text-align:center';
     bar.onclick = () => bar.remove();

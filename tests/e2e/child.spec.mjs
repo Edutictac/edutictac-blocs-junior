@@ -34,6 +34,17 @@ test('eixir de l\'editor de pintura no retalla Junior', async ({ page }) => {
   expect(rows.length).toBe(1);
 });
 
+const ROTATE = { ca: 'Gira el dispositiu', es: 'Gira el dispositivo', en: 'Turn the device' };
+for (const lang of Object.keys(ROTATE)) {
+  test(`l'avís de girar i <html lang> usen l'idioma triat (${lang})`, async ({ page }) => {
+    await page.setViewportSize({ width: 768, height: 1024 });
+    await watch(page, lang);
+    await page.goto('home.html');
+    await expect(page.locator('#junior-rotate h1')).toHaveText(ROTATE[lang]);
+    await expect(page.locator('html')).toHaveAttribute('lang', lang);
+  });
+}
+
 test('el «?» de la portada porta als exemples i el botó de reproduir obri la introducció', async ({ page }) => {
   await watch(page);
   await page.goto('index.html?back=yes');
