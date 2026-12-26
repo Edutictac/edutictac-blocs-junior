@@ -34,6 +34,18 @@ test('eixir de l\'editor de pintura no retalla Junior', async ({ page }) => {
   expect(rows.length).toBe(1);
 });
 
+test('el «?» de la portada porta als exemples i el botó de reproduir obri la introducció', async ({ page }) => {
+  await watch(page);
+  await page.goto('index.html?back=yes');
+  await expect(page.locator('#gettings')).toBeVisible();
+  await page.dispatchEvent('#gettings', 'mousedown');
+  await page.waitForURL(/place=help/);
+  await expect(page.locator('#sample-0 p')).toHaveText('Sota el mar');
+  await page.dispatchEvent('#tabicon', 'mousedown');
+  await page.waitForURL(/QuickIntro/);
+  await waitEditor(page);
+});
+
 test('un toc en una pestanya mentre el lobby carrega no es perd', async ({ page }) => {
   await watch(page);
   await openHome(page);

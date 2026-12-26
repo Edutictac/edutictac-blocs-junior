@@ -166,8 +166,10 @@ function indexReptes () {
 }
 
 function indexGettingstarted () {
+    // junior: sense el video de ScratchJr, gettingstarted.html es una pantalla buida; el «?»
+    // porta als exemples, que es poden obrir i provar
     ScratchAudio.sndFX('tap.wav');
-    window.location.href = 'gettingstarted.html?place=home';
+    window.location.href = 'home.html?place=help';
 }
 
 function indexSetUsage (e) {
