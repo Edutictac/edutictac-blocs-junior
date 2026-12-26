@@ -79,6 +79,7 @@ export default class Home {
     static handleTouchStart (e) {
         Home.dragging = false;
         Home.holding = false;
+        clearTimeout(timeoutEvent); // junior: un dit abandonat no ha de deixar el temporitzador viu
         // if ((t.nodeName == "INPUT") || (t.nodeName == "FORM")) return;
         var mytarget = Home.getMouseTarget(e);
         if ((mytarget != Home.actionTarget) && Home.actionTarget && (Home.actionTarget.childElementCount > 2)) {
