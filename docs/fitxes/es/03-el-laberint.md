@@ -75,8 +75,8 @@ la estrella reaccione.
 - **Bajar demasiado tarde.** Si Junior sigue arriba, choca con el segundo cactus.
 - **Confundir subir y bajar.** Las flechas indican la dirección; haced el movimiento con la
   mano antes de elegir el bloque.
-- **Probar sin reiniciar.** La bandera no devuelve a Junior a su sitio: hay que pulsar
-  **Reiniciar** (la flecha curva) antes de cada prueba.
+- **Probar tocando los bloques.** Así Junior continúa desde donde está y el camino no
+  cuadra. La bandera sí lo devuelve a su sitio antes de cada prueba.
 
 ## Ampliación
 

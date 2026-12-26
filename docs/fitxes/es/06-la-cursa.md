@@ -54,8 +54,8 @@ El alumnado descubre que:
    pulsar la bandera, cada pareja predice quién ganará. Después lo comprobamos.
 3. **Leer el código (10 min).** ¿Por qué gana Junior? Tocamos a Junior y a Tic y comparamos
    sus programas: ¿qué cambia? Solo el bloque **Fijar velocidad**.
-4. **Reto (10 min).** Cambiar la velocidad de Tic para que gane. Pulsar **Reiniciar** (la
-   flecha curva) y volver a correr.
+4. **Reto (10 min).** Cambiar la velocidad de Tic para que gane. Pulsar la bandera para
+   volver a correr: los corredores vuelven solos a la línea de salida.
 5. **Cierre (5-10 min).** ¿Y si los dos tienen la misma velocidad? Predecimos y probamos.
    Hablamos de cómo un solo dato cambia el resultado.
 
@@ -72,8 +72,6 @@ velocidad lenta.
 - **Cambiar a Junior en lugar de a Tic.** Comprobad qué personaje está seleccionado.
 - **Cambiar el número de pasos.** Si Tic da menos pasos, «gana» pero no llega a la meta:
   hablad de si es una carrera justa.
-- **No reiniciar.** Sin **Reiniciar**, los corredores empiezan desde la meta y no se ve la
-  carrera.
 - **Tocar a los corredores para empezar.** La carrera empieza con la bandera verde: Tac da
   la salida.
 

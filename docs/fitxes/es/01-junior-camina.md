@@ -48,8 +48,9 @@ El alumnado descubre que:
    orden después de la bandera.
 3. **Exploración (10-15 min).** Arrastrar el bloque **Adelante** y encajarlo a la derecha de
    la bandera. Probar con el número 1 y observar cuánto avanza. Cambiar el número y volver a
-   probar. Antes de cada prueba, el botón **Reiniciar** (la flecha curva, junto a la
-   bandera) devuelve a Junior al punto de partida.
+   probar. Cada vez que se pulsa la bandera, Junior vuelve al punto de partida y empieza de
+   nuevo. El botón **Reiniciar** (la flecha curva, junto a la bandera) lo devuelve sin
+   ejecutar el programa.
 4. **Reto (10 min).** Ajustar el número hasta que Junior llegue justo a la manzana y la
    manzana reaccione.
 5. **Cierre (5 min).** Cada pareja enseña su número. ¿Han puesto todas el mismo? ¿Funciona
@@ -69,8 +70,9 @@ buena ocasión para hablar de que hay más de una manera de resolver un problema
   la bandera.
 - **Tocar el personaje en lugar de la bandera.** Junior solo empieza con la bandera verde de
   encima del escenario.
-- **Junior no vuelve al inicio.** La bandera no lo devuelve a su sitio: hay que pulsar
-  **Reiniciar** (la flecha curva) antes de volver a probar.
+- **Tocar los bloques en lugar de la bandera.** Tocar el programa también lo ejecuta, pero
+  Junior continúa desde donde está. Para volver al inicio, pulsamos la bandera o
+  **Reiniciar** (la flecha curva).
 - **Elegir la flecha equivocada.** La flecha izquierda hace que Junior vaya hacia atrás.
 
 ## Ampliación

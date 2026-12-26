@@ -15,12 +15,12 @@ plantilla: samples/JuniorDances.txt
 ## Objectiu
 
 Descobrir la **repetició**: en lloc de copiar els mateixos blocs moltes vegades, els posem
-dins d'un bloc **Repeteix**.
+dins d'un bloc **Repetix**.
 
-L'alumnat descobreix que:
+L'alumnat descobrix que:
 
 - un personatge pot copiar el programa d'un altre si el mirem amb atenció;
-- el bloc **Repeteix** abraça altres blocs i els fa tantes vegades com diu el número;
+- el bloc **Repetix** abraça altres blocs i els fa tantes vegades com diu el número;
 - el bloc **Gira a la dreta** fa girar el personatge sobre si mateix: 3 és un quart de volta
   i 12 és una volta sencera.
 
@@ -28,18 +28,18 @@ L'alumnat descobreix que:
 
 - **Junior**, a l'esquerra, amb `bandera verda` → `salta 2` → `gira a la dreta 3`. Fa un
   sol pas de ball.
-- **Tac** (el personatge lila), a la dreta, ja programat: `bandera verda` → `repeteix 4`
+- **Tac** (el personatge lila), a la dreta, ja programat: `bandera verda` → `repetix 4`
   [`salta 2` → `gira a la dreta 3`]. Balla una volta sencera.
 - L'escenari és un teatre. La consigna a dalt: «Fes que Junior balle com Tac!».
 
 ## Blocs que apareixen
 
-| Bloc | Categoria | Per a què serveix |
+| Bloc | Categoria | Per a què servix |
 |---|---|---|
 | Comença en prémer la bandera verda | Inici (groc) | Comença el programa quan es prem la bandera de dalt |
 | Salta | Moviment (blau) | El personatge bota cap amunt i torna a baixar |
 | Gira a la dreta | Moviment (blau) | Gira el personatge; 3 = un quart de volta, 12 = una volta |
-| Repeteix | Control (taronja) | Fa els blocs que té dins tantes vegades com diu el número |
+| Repetix | Control (taronja) | Fa els blocs que té dins tantes vegades com diu el número |
 
 ## Desenvolupament
 
@@ -50,35 +50,35 @@ L'alumnat descobreix que:
    el seu programa. Què té de diferent?
 3. **Exploració (10-15 min).** Primer, provar de copiar els blocs de Junior tres vegades
    més. Funciona, però queda una fila molt llarga. Després, arrossegar el bloc
-   **Repeteix** (categoria taronja) i fer que abrace el salt i el gir.
-4. **Repte (10 min).** Ajustar el número del **Repeteix** fins que Junior balle igual que
+   **Repetix** (categoria taronja) i fer que abrace el salt i el gir.
+4. **Repte (10 min).** Ajustar el número del **Repetix** fins que Junior balle igual que
    Tac i acabe mirant endavant.
 5. **Tancament (5 min).** Comparem les dues solucions: quina té menys blocs? Quina és més
    fàcil de canviar si volem que Junior balle dues voltes?
 
 ## Solució
 
-`bandera verda` → `repeteix 4` [`salta 2` → `gira a la dreta 3`]
+`bandera verda` → `repetix 4` [`salta 2` → `gira a la dreta 3`]
 
 Quatre quarts de volta fan una volta sencera (4 × 3 = 12). També és correcte copiar els dos
-blocs quatre vegades seguides: el resultat és el mateix, però amb el **Repeteix** el
+blocs quatre vegades seguides: el resultat és el mateix, però amb el **Repetix** el
 programa és més curt i fàcil de llegir.
 
 ## Errors habituals
 
-- **El Repeteix no abraça els blocs.** Si els blocs queden fora, només es repeteix el bloc
+- **El Repetix no abraça els blocs.** Si els blocs queden fora, només es repetix el bloc
   buit. Cal que el salt i el gir es vegen *dins* del bloc taronja.
-- **Número de voltes equivocat.** Amb `repeteix 3` Junior acaba mirant cap a un costat.
+- **Número de voltes equivocat.** Amb `repetix 3` Junior acaba mirant cap a un costat.
   Proveu i conteu els girs en veu alta.
-- **Junior acaba girat.** La bandera no el torna a la posició inicial: cal prémer
-  **Reinicia** (la fletxa corba) abans de tornar a provar.
-- **Canviar el número del gir en lloc del Repeteix.** Els dos tenen número; parleu de quin
+- **Junior acaba girat.** La bandera el torna a la posició inicial; si el programa s'ha
+  executat tocant els blocs, premem **Reinicia** (la fletxa corba).
+- **Canviar el número del gir en lloc del Repetix.** Els dos tenen número; parleu de quin
   número diu «quant» i quin diu «quantes vegades».
 
 ## Ampliació
 
-- Fer que Junior balle dues voltes (`repeteix 8`).
-- Afegir un bloc **Reprodueix** amb un so dins del Repeteix perquè el ball tinga música.
+- Fer que Junior balle dues voltes (`repetix 8`).
+- Afegir un bloc **Reproduïx** amb un so dins del Repetix perquè el ball tinga música.
 - Inventar un ball nou per a Junior i que la parella l'endevine mirant l'escenari.
 - Per a qui acaba abans: fer que Junior i Tac ballen cada un cap a cada costat (un amb
   **Gira a l'esquerra**).
@@ -88,9 +88,9 @@ programa és més curt i fàcil de llegir.
 | Indicador | Sí | Amb ajuda | Encara no |
 |---|---|---|---|
 | Llig el programa d'un altre personatge i el descriu | | | |
-| Posa blocs dins d'un bloc Repeteix | | | |
+| Posa blocs dins d'un bloc Repetix | | | |
 | Tria el número de repeticions adequat | | | |
-| Explica per què el Repeteix fa el programa més curt | | | |
+| Explica per què el Repetix fa el programa més curt | | | |
 
 ## Pensament computacional
 

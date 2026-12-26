@@ -17,7 +17,7 @@ plantilla: samples/JuniorIntro.txt
 Programar un personatge que **parla** i començar un programa **tocant el personatge** en
 lloc de la bandera verda.
 
-L'alumnat descobreix que:
+L'alumnat descobrix que:
 
 - un programa pot començar quan toquem un personatge;
 - el bloc **Digues** mostra una bafarada amb el text que escrivim;
@@ -34,7 +34,7 @@ L'alumnat descobreix que:
 
 ## Blocs que apareixen
 
-| Bloc | Categoria | Per a què serveix |
+| Bloc | Categoria | Per a què servix |
 |---|---|---|
 | Comença en prémer | Inici (groc) | Comença el programa quan toquem el personatge a l'escenari |
 | Digues | Aparença (lila) | Mostra una bafarada amb el text escrit |
@@ -66,7 +66,7 @@ correcta. El moviment final pot ser qualsevol bloc blau.
 
 ## Errors habituals
 
-- **Prémer la bandera verda.** Aquests programes comencen tocant el personatge a
+- **Prémer la bandera verda.** Estos programes comencen tocant el personatge a
   l'escenari, no amb la bandera.
 - **Programar el personatge equivocat.** Els blocs es posen al personatge seleccionat a
   la llista de l'esquerra. Comproveu que Tic està marcat.
@@ -86,7 +86,7 @@ correcta. El moviment final pot ser qualsevol bloc blau.
 
 | Indicador | Sí | Amb ajuda | Encara no |
 |---|---|---|---|
-| Distingeix l'inici amb bandera de l'inici en prémer | | | |
+| Distingix l'inici amb bandera de l'inici en prémer | | | |
 | Escriu un text en el bloc Digues | | | |
 | Ordena diverses frases en seqüència | | | |
 | Programa el personatge correcte | | | |

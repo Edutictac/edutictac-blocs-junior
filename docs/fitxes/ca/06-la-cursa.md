@@ -17,9 +17,9 @@ plantilla: samples/JuniorRace.txt
 Fer **prediccions** i canviar un **paràmetre** (la velocitat) per modificar el resultat
 d'un programa.
 
-L'alumnat descobreix que:
+L'alumnat descobrix que:
 
-- el bloc **Estableix velocitat** canvia com de ràpid es mou un personatge (lenta, mitjana,
+- el bloc **Establix velocitat** canvia com de ràpid es mou un personatge (lenta, mitjana,
   ràpida);
 - un missatge pot fer que diversos personatges comencen alhora;
 - canviar una sola cosa del programa canvia el resultat;
@@ -37,12 +37,12 @@ L'alumnat descobreix que:
 
 ## Blocs que apareixen
 
-| Bloc | Categoria | Per a què serveix |
+| Bloc | Categoria | Per a què servix |
 |---|---|---|
 | Comença en prémer la bandera verda | Inici (groc) | Comença el programa de Tac |
 | Envia missatge | Inici (groc) | Dona el senyal de sortida a tots els corredors |
 | Comença en rebre missatge | Inici (groc) | Els corredors comencen quan arriba el senyal |
-| Estableix velocitat | Control (taronja) | Tria la velocitat: lenta, mitjana o ràpida |
+| Establix velocitat | Control (taronja) | Tria la velocitat: lenta, mitjana o ràpida |
 | Mou-te a la dreta | Moviment (blau) | Mou el personatge cap a la dreta |
 | Digues | Aparença (lila) | Compte enrere i «He arribat!» |
 
@@ -53,15 +53,15 @@ L'alumnat descobreix que:
 2. **Obrir la plantilla (5 min).** Pestanya **Reptes** → «6. La cursa». **Abans** de prémer
    la bandera, cada parella prediu qui guanyarà. Després ho comprovem.
 3. **Llegir el codi (10 min).** Per què Junior guanya? Toquem Junior i Tic i comparem els
-   seus programes: què canvia? Només el bloc **Estableix velocitat**.
-4. **Repte (10 min).** Canviar la velocitat de Tic perquè guanye. Prémer **Reinicia** (la
-   fletxa corba) i tornar a córrer.
+   seus programes: què canvia? Només el bloc **Establix velocitat**.
+4. **Repte (10 min).** Canviar la velocitat de Tic perquè guanye. Prémer la bandera per a
+   tornar a córrer: els corredors tornen sols a la línia d'eixida.
 5. **Tancament (5-10 min).** I si els dos tenen la mateixa velocitat? Prediem i provem.
    Parlem de com una sola dada canvia el resultat.
 
 ## Solució
 
-A Tic: canviar `estableix velocitat` de **lenta** a **ràpida**.
+A Tic: canviar `establix velocitat` de **lenta** a **ràpida**.
 
 Amb Tic ràpid i Junior a velocitat mitjana, Tic arriba primer. Si els dos tenen la mateixa
 velocitat, arriben alhora. Una altra solució vàlida: deixar Tic igual i posar Junior a
@@ -72,8 +72,6 @@ velocitat lenta.
 - **Canviar Junior en lloc de Tic.** Comproveu quin personatge està seleccionat.
 - **Canviar el número de passos.** Si Tic fa menys passos, «guanya» però no arriba a la
   meta: parleu de si és una cursa justa.
-- **No reiniciar.** Sense **Reinicia**, els corredors comencen des de la meta i no es veu la
-  cursa.
 - **Tocar els corredors per començar.** La cursa comença amb la bandera verda: Tac dona la
   sortida.
 

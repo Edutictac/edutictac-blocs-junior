@@ -17,7 +17,7 @@ plantilla: samples/JuniorWalks.txt
 Fer el primer programa: una **seqüència** de blocs que comença amb la bandera verda i
 porta Junior fins a la poma.
 
-L'alumnat descobreix que:
+L'alumnat descobrix que:
 
 - un programa comença amb un bloc d'inici (la bandera verda);
 - els blocs s'encaixen d'esquerra a dreta i s'executen en eixe ordre;
@@ -33,7 +33,7 @@ L'alumnat descobreix que:
 
 ## Blocs que apareixen
 
-| Bloc | Categoria | Per a què serveix |
+| Bloc | Categoria | Per a què servix |
 |---|---|---|
 | Bandera verda | Inici (groc) | Comença el programa quan es prem la bandera de dalt |
 | Avant (fletxa dreta) | Moviment (blau) | Mou el personatge cap a la dreta tants passos com diu el número |
@@ -47,8 +47,9 @@ L'alumnat descobreix que:
    bandera: no passa res. Per què? Junior no té cap ordre després de la bandera.
 3. **Exploració (10-15 min).** Arrossegar el bloc **Avant** i encaixar-lo a la dreta de
    la bandera. Provar amb el número 1 i observar quant avança. Canviar el número i tornar
-   a provar. Abans de cada prova, el botó **Reinicia** (la fletxa corba, al costat de la
-   bandera) torna Junior al lloc d'inici.
+   a provar. Cada vegada que es prem la bandera, Junior torna al lloc d'inici i comença de
+   nou. El botó **Reinicia** (la fletxa corba, al costat de la bandera) el torna sense
+   executar el programa.
 4. **Repte (10 min).** Ajustar el número fins que Junior arribe just a la poma i la poma
    reaccione.
 5. **Tancament (5 min).** Cada parella ensenya el seu número. Han posat tots el mateix?
@@ -68,8 +69,9 @@ parlar que hi ha més d'una manera de resoldre un problema.
   bandera.
 - **Tocar el personatge en lloc de la bandera.** Junior només comença amb la bandera verda
   de dalt de l'escenari.
-- **Junior no torna a l'inici.** La bandera no el torna al seu lloc: cal prémer
-  **Reinicia** (la fletxa corba) abans de tornar a provar.
+- **Tocar els blocs en lloc de la bandera.** Tocar el programa també l'executa, però Junior
+  continua des d'on està. Per a tornar a l'inici, premem la bandera o **Reinicia** (la
+  fletxa corba).
 - **Triar la fletxa equivocada.** La fletxa esquerra fa anar Junior cap enrere.
 
 ## Ampliació
