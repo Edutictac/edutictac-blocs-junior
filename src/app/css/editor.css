@@ -1080,6 +1080,16 @@ Blocks text fields and input fields
     -webkit-transform: translateZ(0);
 }
 
+/* junior: el camp fa uns 35x20 px en una tauleta menuda; amplia la zona que es pot tocar */
+.numfield::after {
+    content: '';
+    position: absolute;
+    top: -4px;
+    right: -6px;
+    bottom: -20px;
+    left: -6px;
+}
+
 .numfield h3 {
     margin: ${css_vh(0.00)};
     padding: ${css_vh(0.00)};

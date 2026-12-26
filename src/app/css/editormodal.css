@@ -122,8 +122,8 @@
     display: inline-block;
     position: relative;
     margin: 0px;
-    width: ${65 * scaleMultiplier}px;
-    height: ${65 * scaleMultiplier}px;
+    width: max(60px, ${65 * scaleMultiplier}px);
+    height: max(60px, ${65 * scaleMultiplier}px);
     zoom: 75%;
     background: url('../assets/paint/ok.svg') no-repeat left top;
     background-size: 101%;
@@ -192,39 +192,40 @@
 .soundcontrols {
     position: relative;
     display: inline-block;
-    margin: ${20 * scaleMultiplier}px ${5 * scaleMultiplier}px 0px;
+    margin: ${20 * scaleMultiplier}px 0px 0px;
     width: ${200 * scaleMultiplier}px;
-    height: ${45 * scaleMultiplier}px;
+    height: max(48px, ${45 * scaleMultiplier}px);
+    white-space: nowrap; /* junior: botons de 48 px com a minim */
 }
 
 .controlwrap{
-    margin: 0px ${10 * scaleMultiplier}px 0px;
+    margin: 0px ${6 * scaleMultiplier}px 0px;
     padding: 0px 0px 0px;
     display: inline-block;
-    width: ${45 * scaleMultiplier}px;
-    height: ${45 * scaleMultiplier}px;
+    width: max(48px, ${45 * scaleMultiplier}px);
+    height: max(48px, ${45 * scaleMultiplier}px);
 }
 
 .playsnd {
     display: inline-block;
-    width: ${45 * scaleMultiplier}px;
-    height: ${45 * scaleMultiplier}px;
+    width: max(48px, ${45 * scaleMultiplier}px);
+    height: max(48px, ${45 * scaleMultiplier}px);
 	background: url('../assets/lib/playoff.svg');
     background-size: 101%;
 }
 
 .stopsnd {
     display: inline-block;
-    width: ${45 * scaleMultiplier}px;
-    height: ${45 * scaleMultiplier}px;
+    width: max(48px, ${45 * scaleMultiplier}px);
+    height: max(48px, ${45 * scaleMultiplier}px);
 	background: url('../assets/lib/stopoff.svg');
     background-size: 101%;
 }
 
 .recordsnd {
     display: inline-block;
-    width: ${45 * scaleMultiplier}px;
-    height: ${45 * scaleMultiplier}px;
+    width: max(48px, ${45 * scaleMultiplier}px);
+    height: max(48px, ${45 * scaleMultiplier}px);
     background: url('../assets/lib/recordoff.svg');
     background-size: 101%;
 }
