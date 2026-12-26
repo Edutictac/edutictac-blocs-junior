@@ -57,10 +57,42 @@ test('el «?» de la portada porta als exemples i el botó de reproduir obri la 
   await waitEditor(page);
 });
 
+const unnamed = (page) => page.evaluate(() => [...document.querySelectorAll('[role=button]')]
+  .filter((e) => !(e.getAttribute('aria-label') || e.textContent).trim()
+    || /missing/.test(e.getAttribute('aria-label') || '')).map((e) => e.id || e.className));
+
+test('els controls de l\'editor tenen nom i funcionen amb teclat', async ({ page }) => {
+  await watch(page);
+  await newProject(page);
+  await expect(page.getByRole('button', { name: 'Bandera verda' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Blocs de moviment' })).toBeVisible();
+  expect(await unnamed(page)).toEqual([]);
+
+  await page.getByRole('button', { name: 'Pantalla completa' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#stage')).toHaveClass(/fullscreen/);
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#stage')).toHaveClass(/normal/);
+});
+
 test('un toc en una pestanya mentre el lobby carrega no es perd', async ({ page }) => {
   await watch(page);
   await openHome(page);
   await page.locator('#reptestab').click();
   await expect(page.locator('#reptestab')).toHaveClass('reptes on');
   await expect(page.locator('.samplethumb')).toHaveCount(6);
+});
+
+test('el lobby es pot usar amb teclat', async ({ page }) => {
+  await watch(page);
+  await openHome(page);
+  await expect(page.getByRole('button', { name: 'Projecte nou' })).toBeVisible();
+  expect(await unnamed(page)).toEqual([]);
+  await page.getByRole('button', { name: 'Reptes' }).focus();
+  await page.keyboard.press('Space');
+  const first = page.getByRole('button', { name: '1. Junior camina' });
+  await expect(first).toBeVisible();
+  await first.focus();
+  await page.keyboard.press('Enter');
+  await waitEditor(page);
 });

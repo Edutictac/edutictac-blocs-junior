@@ -7,9 +7,11 @@ import './web/tabletInterface.js';
 import './app/appEntry.js';
 import brand from './web/brand/brand.js';
 import { installTouchShim } from './web/touchShim.js';
+import { installAccessibility } from './web/accessibility.js';
 import { installViewportGuard } from './web/viewport.js';
 
 installTouchShim();
+installAccessibility();
 // En mode diagnosi no tapem la pantalla amb l'avis de girar.
 if (!debugMode) installViewportGuard();
 
