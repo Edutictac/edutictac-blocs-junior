@@ -224,12 +224,26 @@ export default class ScratchJr {
         Events.init();
         if (window.Settings.autoSaveInterval > 0) {
             autoSaveSetInterval = window.setInterval(function () {
-                if (autoSaveEnabled && !onHold && !Project.saving && !UI.infoBoxOpen) {
-                    ScratchJr.saveProject(null, function () {
-                        Alert.close();
-                    });
-                }
+                ScratchJr.autoSave();
             }, window.Settings.autoSaveInterval);
+        }
+        // junior: en una tauleta, canviar d'aplicacio o apagar la pantalla pot tancar la pagina
+        // sense avisar. Es guarda en amagar-se, sense esperar els 30 s del desat automatic.
+        document.addEventListener('visibilitychange', function () {
+            if (document.visibilityState == 'hidden') {
+                ScratchJr.autoSave(iOS.flushStorage);
+            }
+        });
+    }
+
+    static autoSave (whenDone) {
+        if (autoSaveEnabled && !onHold && !Project.saving && !UI.infoBoxOpen) {
+            ScratchJr.saveProject(null, function () {
+                Alert.close();
+                if (whenDone) {
+                    whenDone();
+                }
+            });
         }
     }
 
@@ -344,11 +358,7 @@ export default class ScratchJr {
         // Re-enable autosaves
         autoSaveEnabled = true;
         autoSaveSetInterval = window.setInterval(function () {
-            if (autoSaveEnabled && !onHold && !Project.saving && !UI.infoBoxOpen) {
-                ScratchJr.saveProject(null, function () {
-                    Alert.close();
-                });
-            }
+            ScratchJr.autoSave();
         }, window.Settings.autoSaveInterval);
     }
 

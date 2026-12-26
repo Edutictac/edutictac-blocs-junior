@@ -384,8 +384,17 @@ export default class iOS {
         var go = function () {
             window.location.href = url;
         };
+        iOS.flushStorage(go);
+    }
+
+    static flushStorage (fcn) {
+        var done = function () {
+            if (fcn) {
+                fcn();
+            }
+        };
         if (tabletInterface && tabletInterface.flushStorage) {
-            tabletInterface.flushStorage().then(go, go);
+            tabletInterface.flushStorage().then(done, done);
         } else {
             done();
         }

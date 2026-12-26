@@ -2,6 +2,21 @@
 import { test, expect } from '@playwright/test';
 import { watch, openHome, newProject, waitEditor, addBlock, projectThumbs, dbQuery } from './helpers.mjs';
 
+test('si la tauleta amaga la pàgina, el projecte nou queda guardat', async ({ page, context }) => {
+  await watch(page);
+  await newProject(page);
+  await addBlock(page);
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await page.waitForTimeout(1500);
+  // una altra pestanya fa de «tornar a obrir l'aplicació»: la primera no ha eixit de l'editor
+  const again = await context.newPage();
+  await openHome(again);
+  await expect(projectThumbs(again)).toHaveCount(1);
+});
+
 test('eixir de l\'editor de pintura no retalla Junior', async ({ page }) => {
   await watch(page);
   await newProject(page);
