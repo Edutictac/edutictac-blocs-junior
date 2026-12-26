@@ -33,3 +33,11 @@ test('eixir de l\'editor de pintura no retalla Junior', async ({ page }) => {
   }
   expect(rows.length).toBe(1);
 });
+
+test('un toc en una pestanya mentre el lobby carrega no es perd', async ({ page }) => {
+  await watch(page);
+  await openHome(page);
+  await page.locator('#reptestab').click();
+  await expect(page.locator('#reptestab')).toHaveClass('reptes on');
+  await expect(page.locator('.samplethumb')).toHaveCount(6);
+});

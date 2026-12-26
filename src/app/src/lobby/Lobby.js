@@ -16,6 +16,7 @@ let busy = false;
 let errorTimer;
 const host = 'inapp/';
 let currentPage = null;
+let pendingPage = null; // junior: pestanya tocada mentre el lobby encara carregava
 
 export default class Lobby {
     // Getters/setters for properties used in other classes
@@ -25,6 +26,14 @@ export default class Lobby {
 
     static set busy (newBusy) {
         busy = newBusy;
+        // junior: atén el toc que ha arribat mentre carregava
+        if (!busy && pendingPage) {
+            var page = pendingPage;
+            pendingPage = null;
+            setTimeout(function () {
+                Lobby.setPage(page);
+            }, 0);
+        }
     }
 
     static get busy () {
@@ -101,6 +110,7 @@ export default class Lobby {
 
     static setPage (page) {
         if (busy) {
+            pendingPage = page;
             return;
         }
         if (gn('hometab').className == 'home on') {
