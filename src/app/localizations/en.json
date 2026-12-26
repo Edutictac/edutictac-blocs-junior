@@ -410,6 +410,7 @@
     "SJR_EXPORT": "Save a copy (.sjr)",
     "SJR_IMPORT": "Open a .sjr file",
     "SJR_IMPORT_ERROR": "The file could not be opened. Check that it is a .sjr project.",
+    "ALERT_WAITING": "Wait a moment...",
     "A11Y_START": "Back to the start screen",
     "A11Y_EXAMPLES": "Examples",
     "A11Y_GUIDES": "Guides",
