@@ -82,7 +82,7 @@ L'important és que el final continue la història i que els personatges parlen 
 - **Missatge d'un altre color.** L'emissor i el receptor han de tindre el mateix color.
 - **Programar en la pàgina equivocada.** Comproveu que la pàgina 3 està seleccionada abans
   d'afegir blocs.
-- **Per veure només el final**, toqueu la pàgina 3 i premeu la bandera: no cal veure tot el
+- **Per a veure només el final**, toqueu la pàgina 3 i premeu la bandera: no cal veure tot el
   conte cada vegada.
 
 ## Ampliació
@@ -91,7 +91,7 @@ L'important és que el final continue la història i que els personatges parlen 
   tercera.
 - Gravar la veu del grup contant el conte.
 - Afegir un personatge nou dibuixat amb l'editor de pintura.
-- Per a qui acaba abans: canviar el text de cada pàgina per fer un conte totalment nou.
+- Per a qui acaba abans: canviar el text de cada pàgina per a fer un conte totalment nou.
 
 ## Observació i avaluació
 

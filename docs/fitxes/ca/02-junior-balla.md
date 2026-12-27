@@ -46,7 +46,7 @@ L'alumnat descobrix que:
 1. **Inici (5 min).** Ball sense pantalla: la mestra fa «salt i quart de volta» i la classe
    ho copia. Quantes vegades ho hem de fer per tornar a mirar la pissarra? Quatre.
 2. **Obrir la plantilla (5 min).** Pestanya **Reptes** → «2. Junior balla». Premem la
-   bandera i observem: Junior fa un pas i para; Tac fa tota la volta. Toquem Tac per veure
+   bandera i observem: Junior fa un pas i para; Tac fa tota la volta. Toquem Tac per a veure
    el seu programa. Què té de diferent?
 3. **Exploració (10-15 min).** Primer, provar de copiar els blocs de Junior tres vegades
    més. Funciona, però queda una fila molt llarga. Després, arrossegar el bloc

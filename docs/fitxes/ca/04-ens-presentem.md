@@ -22,7 +22,7 @@ L'alumnat descobrix que:
 - un programa pot començar quan toquem un personatge;
 - el bloc **Digues** mostra una bafarada amb el text que escrivim;
 - els blocs **Digues** s'executen un darrere l'altre, com una conversa;
-- podem copiar la idea d'un programa per fer-ne un de propi.
+- podem copiar la idea d'un programa per a fer-ne un de propi.
 
 ## Què hi ha a la plantilla
 
@@ -49,7 +49,7 @@ L'alumnat descobrix que:
    una mà, no amb una bandera.
 3. **Exploració (10 min).** Seleccionar Tic i arrossegar un bloc **Digues** darrere del
    bloc **Comença en prémer**. Tocar el text del bloc i escriure una salutació. Tocar Tic
-   per provar.
+   per a provar.
 4. **Repte (10-15 min).** Completar la presentació de Tic: nom, una cosa que li agrada i un
    moviment final. Després, fer que Junior i Tic es presenten un darrere l'altre tocant-los
    per torns.
@@ -95,4 +95,4 @@ correcta. El moviment final pot ser qualsevol bloc blau.
 
 - **Esdeveniments:** un programa pot començar per coses diferents (bandera, tocar).
 - **Seqüència:** les frases apareixen en l'ordre dels blocs.
-- **Reutilització:** partir d'un programa que ja funciona per crear-ne un de nou.
+- **Reutilització:** partir d'un programa que ja funciona per a crear-ne un de nou.
