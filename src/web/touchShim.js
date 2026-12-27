@@ -199,7 +199,8 @@ export function installTouchShim() {
       if (!f) return;
       fingers.delete(touch.identifier);
       if (f !== active) return;
-      if (f.moved && f.pressed) {
+      // un arrossegament es deixa caure on estava; en una llista, el gest s'ha convertit en scroll
+      if (f.mode === 'drag' && f.moved && f.pressed) {
         active = null;
         dispatchMouse(f.target.isConnected ? f.target : document, 'mouseup', f.last);
       } else {

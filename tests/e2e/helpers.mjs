@@ -71,6 +71,7 @@ export async function touch (page) {
   const move = (...points) => send('touchMove', points);
   // sense punts, alça tots els dits; amb punts, nomes eixos
   const up = (...points) => send('touchEnd', points);
+  const cancel = () => send('touchCancel', []);
   // mou el dit de «from» a «to»; «others» son dits que es queden quiets a la pantalla
   const slide = async (from, to, others = [], steps = 10) => {
     for (let i = 1; i <= steps; i++) {
@@ -79,7 +80,7 @@ export async function touch (page) {
     }
   };
   const drag = async (from, to) => { await down(from); await slide(from, to); await up(); };
-  return { down, move, up, slide, drag };
+  return { down, move, up, cancel, slide, drag };
 }
 
 export async function center (locator) {

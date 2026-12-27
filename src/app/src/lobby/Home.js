@@ -100,6 +100,10 @@ export default class Home {
                 }
             };
             timeoutEvent = setTimeout(repeat, 500);
+            // junior: si el dit s'abandona (scroll, segon dit), el mouseup arriba a document i no al marc
+            document.addEventListener('mouseup', function () {
+                clearTimeout(timeoutEvent);
+            }, {capture: true, once: true});
         }
         Home.scrolltop = document.body.scrollTop;
     }

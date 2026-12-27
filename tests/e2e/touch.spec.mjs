@@ -90,6 +90,23 @@ test('lliscar el dit per damunt de «+» no crea cap projecte', async ({ page })
   expect(await countProjects(page)).toBe(0);
 });
 
+test('si el gest es convertix en scroll, no obri el projecte ni mostra la X', async ({ page }) => {
+  await watch(page);
+  await openHome(page);
+  await seedProjects(page, 20);
+  const t = await touch(page);
+  const thumb = projectThumbs(page).nth(2);
+  const [x, y] = await center(thumb);
+  await t.down([x, y]);
+  await page.waitForTimeout(320);
+  // Safari cancel·la el toc quan comença a lliscar la llista
+  await t.slide([x, y], [x, y - 16], [], 2);
+  await t.cancel();
+  await page.waitForTimeout(700);
+  expect(page.url()).toContain('home.html');
+  await expect(thumb.locator('.closex')).toBeHidden();
+});
+
 test('l\'editor de pintura dibuixa amb el dit', async ({ page }) => {
   const w = await watch(page);
   await newProject(page);
