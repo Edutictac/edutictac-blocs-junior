@@ -69,7 +69,8 @@ function audioMimeFor(name, b64) {
   if (head.startsWith('GkXf')) return 'audio/webm';
   if (head.startsWith('T2dn')) return 'audio/ogg';
   if (head.startsWith('UklG')) return 'audio/wav';
-  if (head.indexOf('ZnR5c') === 5 || head.indexOf('ZnR5c') === 6) return 'audio/mp4';
+  // «ftyp» comenca en el byte 4: en base64 queda desplaçat i es llig «?Z0eX»
+  if (head.indexOf('Z0eX') === 6) return 'audio/mp4';
   const ext = String(name).split('.').pop().toLowerCase();
   switch (ext) {
     case 'mp3': return 'audio/mp3';
