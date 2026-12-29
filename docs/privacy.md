@@ -49,7 +49,7 @@ Durant la Fase 3 cal eliminar:
 | Dada | Ubicació | Contingut | S'exporta? |
 |---|---|---|---|
 | Projectes | IndexedDB (blob SQLite) | noms, JSON dels projectes, miniatures, assets (SVG/PNG/àudio) | Només si l'usuari exporta `.sjr` |
-| Treball pendent d'escriure | `sessionStorage` | les files encara no confirmades en IndexedDB (projecte, dibuixos, veu) | No; s'esborra en confirmar-se l'escriptura o en tancar la pestanya |
+| Treball pendent d'escriure | `localStorage` | les files encara no confirmades en IndexedDB (projecte, dibuixos, veu) | No; s'esborra en confirmar-se l'escriptura |
 | Preferència d'idioma | `localStorage` o `settings` | codi d'idioma | No |
 | Configuració d'app | fitxers estàtics | `settings.json`, `brand.js` | No |
 

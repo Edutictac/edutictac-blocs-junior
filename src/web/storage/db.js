@@ -27,6 +27,7 @@ let savedAt = 0;
 let savedShapes = 0;
 let savedBkgs = 0;
 const dirtyFiles = new Set();
+let ownStash = null;
 
 let retryDelay = RETRY_DELAY;
 let onState = () => {};
@@ -179,14 +180,16 @@ function applyRows(pending) {
   });
 }
 
-// Copia sincrona, dins de la pestanya, del que encara no esta escrit en IndexedDB. Aguanta una
-// recarrega o un canvi de pagina; s'esborra quan IndexedDB confirma l'escriptura.
+// Copia sincrona del que encara no esta escrit en IndexedDB. Aguanta una recarrega, un canvi de
+// pagina i que es tanque la pestanya (WebKit no acaba l'escriptura en IndexedDB si es tanca de
+// colp); s'esborra quan IndexedDB confirma l'escriptura.
 function stashPending() {
   if (!ready) return false;
   const pending = pendingRows();
   if (Object.values(pending).every((list) => list.length === 0)) return false;
   try {
-    sessionStorage.setItem(STASH_KEY, JSON.stringify(pending));
+    ownStash = JSON.stringify(pending);
+    localStorage.setItem(STASH_KEY, ownStash);
   } catch (e) {
     console.warn('Blocs Junior: no cap la copia de la sessio', e);
   }
@@ -200,14 +203,18 @@ export function saveBeforeLeaving() {
 
 function readStash() {
   try {
-    return JSON.parse(sessionStorage.getItem(STASH_KEY));
+    ownStash = localStorage.getItem(STASH_KEY);
+    return JSON.parse(ownStash);
   } catch (e) {
     return null;
   }
 }
 
 function clearStash() {
-  try { sessionStorage.removeItem(STASH_KEY); } catch (e) { /* sense emmagatzematge */ }
+  try {
+    // si no es la nostra, es d'una altra pestanya: l'ajuntara qui la llija
+    if (localStorage.getItem(STASH_KEY) === ownStash) localStorage.removeItem(STASH_KEY);
+  } catch (e) { /* sense emmagatzematge */ }
 }
 
 export function isReady() {

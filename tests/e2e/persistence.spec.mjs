@@ -130,6 +130,8 @@ test('tancar la pestanya just després de posar un bloc conserva el projecte', a
   await watch(other);
   await openHome(other);
   await expect(projectThumbs(other)).toHaveCount(1);
+  // la còpia de seguretat no es queda en el dispositiu una vegada guardat
+  await expect.poll(() => other.evaluate(() => localStorage.getItem('blocsjunior-pendent'))).toBeNull();
 });
 
 test('un projecte creat al lobby mentre IndexedDB tarda s\'ajunta amb els guardats', async ({ page }) => {

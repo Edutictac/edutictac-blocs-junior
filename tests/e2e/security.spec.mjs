@@ -128,16 +128,13 @@ test('una adreça amb SQL en pmd5 no sobreescriu els projectes', async ({ page }
   await importSjr(page, await buildSjr());
   await expect(projectThumbs(page)).toHaveCount(1);
   await page.waitForTimeout(1000);
+  // «id» és una expressió SQL certa en totes les files
   await page.goto('editor.html?pmd5=id&mode=edit');
-  await page.waitForTimeout(2500);
-  if (await page.locator('#go').isVisible()) {
-    await addBlock(page);
-    await page.dispatchEvent('#flip', 'mousedown');
-    await page.waitForURL(/home\.html/);
-  }
-  await openHome(page);
+  await page.waitForURL(/home\.html/);
+  await expect(projectThumbs(page)).toHaveCount(1);
+  await page.evaluate(() => window.iOS.setfield('projects', 'id', 'name', 'xafat'));
   const rows = await dbQuery(page, 'select name from projects where deleted = \'NO\'');
-  expect(rows.map((r) => r.NAME)).toContain('Prova personatge');
+  expect(rows.map((r) => r.NAME)).toEqual(['Prova personatge']);
 });
 
 test('un .sjr que s\'expandix massa es rebutja sense crear cap projecte', async ({ page }) => {
