@@ -120,6 +120,7 @@ export default class Project {
             ScratchJr.stage.currentPage.update();
             ScratchJr.changed = false;
             ScratchJr.storyStarted = false;
+            ScratchJr.projectLoaded = true;
             UI.needsScroll();
             ScratchJr.log('all thumbnails updated', ScratchJr.getTime(), 'sec');
             if (isAndroid) {

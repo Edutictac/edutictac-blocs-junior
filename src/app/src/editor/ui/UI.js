@@ -348,6 +348,7 @@ export default class UI {
                     ScratchJr.currentProject = md5;
                     ScratchJr.editmode = 'edit';
                     Project.metadata.gallery = gallery || '';
+                    ScratchJr.pointToCopy(md5);
                     // junior: si no s'ha reanomenat, conserva el nom traduit de la plantilla
                     if (projectNameTextInput.value == rawName) {
                         projectNameTextInput.value = newName;

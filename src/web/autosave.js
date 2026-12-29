@@ -1,4 +1,5 @@
 // Guarda abans d'eixir de la pàgina i torna a pintar el lobby quan IndexedDB contesta tard.
+import ScratchJr from '../app/src/editor/ScratchJr.js';
 import Lobby from '../app/src/lobby/Lobby.js';
 import { saveBeforeLeaving } from './storage/db.js';
 
@@ -8,6 +9,7 @@ function leave() {
   // beforeunload, pagehide i visibilitychange solen arribar junts (no tots en tots els navegadors)
   if (Date.now() - lastLeave < 500) return;
   lastLeave = Date.now();
+  if (window.scratchJrPage === 'editor') ScratchJr.saveQuietly();
   saveBeforeLeaving();
 }
 

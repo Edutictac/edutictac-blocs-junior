@@ -101,6 +101,37 @@ test('si falla l\'escriptura, avisa, ho reintenta i acaba guardant', async ({ pa
   await expect(projectThumbs(page)).toHaveCount(1);
 });
 
+test('recarregar just després de posar un bloc conserva el projecte nou', async ({ page }) => {
+  const w = await watch(page);
+  await openHome(page);
+  await page.click('#newproject');
+  await waitEditor(page);
+  await addBlock(page);
+  await page.reload();
+  await waitEditor(page);
+  await expect(page.locator('.scripts .block, .scripts canvas').first()).toBeAttached();
+  await openHome(page);
+  await expect(projectThumbs(page)).toHaveCount(1);
+  const [{ JSON: json }] = await dbQuery(page, 'select json from projects');
+  const project = JSON.parse(json);
+  const sprite = project['page 1'][project['page 1'].sprites[0]];
+  expect(sprite.scripts.flat(2).length).toBeGreaterThan(0);
+  expect(w.errors).toEqual([]);
+});
+
+test('tancar la pestanya just després de posar un bloc conserva el projecte', async ({ page, context }) => {
+  await watch(page);
+  await openHome(page);
+  await page.click('#newproject');
+  await waitEditor(page);
+  await addBlock(page);
+  await page.close({ runBeforeUnload: true });
+  const other = await context.newPage();
+  await watch(other);
+  await openHome(other);
+  await expect(projectThumbs(other)).toHaveCount(1);
+});
+
 test('un projecte creat al lobby mentre IndexedDB tarda s\'ajunta amb els guardats', async ({ page }) => {
   const w = await watch(page);
   await slowReads(page);
@@ -133,4 +164,38 @@ test('el lobby mostra els projectes guardats quan IndexedDB contesta tard', asyn
   await page.goto('home.html');
   await expect(page.locator('#nostoragewarning')).toBeVisible({ timeout: 20000 });
   await expect(projectThumbs(page)).toHaveCount(1, { timeout: 20000 });
+});
+
+test('recarregar just després de canviar un repte reprén la còpia', async ({ page }) => {
+  await watch(page);
+  await page.goto('editor.html?pmd5=samples/JuniorWalks.txt&mode=storyStarter&gallery=reptes');
+  await waitEditor(page);
+  await addBlock(page);
+  await page.reload();
+  await waitEditor(page);
+  expect(page.url()).toMatch(/pmd5=\d+&mode=edit/);
+  const rows = await dbQuery(page, 'select gallery from projects');
+  expect(rows.map((r) => r.GALLERY)).toEqual(['reptes:samples/JuniorWalks.txt']);
+});
+
+test('recarregar mentre el projecte es carrega no el fa malbé', async ({ page }) => {
+  await watch(page);
+  await lobbyWithProject(page);
+  const [before] = await dbQuery(page, 'select id, json from projects');
+  for (const ms of [50, 200, 400, 700]) {
+    await page.goto(`editor.html?pmd5=${before.ID}&mode=edit`, { waitUntil: 'commit' });
+    await page.waitForTimeout(ms);
+  }
+  await openHome(page);
+  const after = await dbQuery(page, 'select id, json from projects');
+  expect(after).toEqual([before]);
+});
+
+test('en deixar de tocar, el projecte es guarda sol', async ({ page }) => {
+  await watch(page);
+  await openHome(page);
+  await page.click('#newproject');
+  await waitEditor(page);
+  await addBlock(page);
+  await expect.poll(async () => (await dbQuery(page, 'select json from projects'))[0].JSON, { timeout: 8000 }).toContain('page 1');
 });

@@ -61,6 +61,10 @@ let version;
 
 let autoSaveEnabled = true;
 let autoSaveSetInterval = null;
+// junior: guarda també quan es deixa de tocar una estona, sense esperar a l'interval
+const IDLE_SAVE = 3000;
+let idleSave = null;
+let projectLoaded = false;
 
 let onBackButtonCallback = [];
 
@@ -83,6 +87,15 @@ export default class ScratchJr {
 
     static set changed (newChanged) {
         changed = newChanged;
+        clearTimeout(idleSave);
+        if (changed) {
+            idleSave = setTimeout(ScratchJr.saveQuietly, IDLE_SAVE);
+        }
+    }
+
+    // junior: abans d'estar carregat del tot, guardar xafaria el projecte amb una part
+    static set projectLoaded (newProjectLoaded) {
+        projectLoaded = newProjectLoaded;
     }
 
     static set storyStarted (newStoryStarted) {
@@ -383,6 +396,7 @@ export default class ScratchJr {
                     // junior: com a UI.handleTextFieldSave; si no, la copia torna a l'ajuda i no a "Els meus projectes"
                     Project.metadata.id = md5;
                     Project.metadata.gallery = gallery || '';
+                    ScratchJr.pointToCopy(md5);
                     Project.prepareToSave(currentProject, onDone);
                 });
             }, true);
@@ -393,6 +407,23 @@ export default class ScratchJr {
                 onDone();
             }
         }
+    }
+
+    // junior: guardat automàtic, en parar de tocar o en eixir de la pàgina (vegeu web/autosave.js)
+    static saveQuietly () {
+        if (projectLoaded && changed && autoSaveEnabled && !onHold && !UI.infoBoxOpen) {
+            ScratchJr.saveProject(null, Alert.close);
+        }
+    }
+
+    // junior: la plantilla ja té còpia pròpia; recarregar ha d'obrir la còpia, no la plantilla
+    static pointToCopy (id) {
+        var url = 'editor.html?pmd5=' + id + '&mode=edit';
+        try {
+            // si ja s'està recarregant, el navegador tornarà a l'adreça vella (vegeu resumeCopy)
+            sessionStorage.setItem('blocsjunior-copia', JSON.stringify({from: window.location.href, to: url}));
+        } catch (e) { /* sense emmagatzematge */ }
+        window.history.replaceState(null, '', url);
     }
 
     static saveAndFlip (e){

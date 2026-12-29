@@ -1078,10 +1078,23 @@ class CameraPickerDialog {
   }
 } // class CameraPickerDialog
 
+// junior: si s'ha recarregat una plantilla que ja tenia còpia pròpia, obri la còpia
+// (la guarda ScratchJr.pointToCopy). Només en recarregar: des del lobby la plantilla ix neta.
+function resumeCopy() {
+  try {
+    const copy = JSON.parse(sessionStorage.getItem('blocsjunior-copia'));
+    const [navigation] = performance.getEntriesByType('navigation');
+    if (copy && navigation && navigation.type === 'reload' && copy.from === window.location.href) {
+      window.history.replaceState(null, '', copy.to);
+    }
+  } catch (e) { /* sense emmagatzematge */ }
+}
+
 // junior: inicialitza la base de dades i publica la interficie nomes quan esta a punt.
 // iOS.waitForInterface() fa polling de window.tablet, de manera que cap pantalla
 // arranca abans que la base de dades siga util.
 async function startTabletInterface() {
+  resumeCopy();
   // un id numeric es un projecte guardat; la resta son plantilles
   const saved = /editor\.html\?(?:.*&)?pmd5=(\d+)(?:&|$)/.exec(window.location.href);
   await initDb({
