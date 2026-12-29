@@ -57,6 +57,24 @@ test('un SVG amb comentaris i espais no penja l\'editor', async ({ page }) => {
   expect(w.errors).toEqual([]);
 });
 
+test('una adreça amb SQL en pmd5 no sobreescriu els projectes', async ({ page }) => {
+  await watch(page);
+  await openHome(page);
+  await importSjr(page, await buildSjr());
+  await expect(projectThumbs(page)).toHaveCount(1);
+  await page.waitForTimeout(1000);
+  await page.goto('editor.html?pmd5=id&mode=edit');
+  await page.waitForTimeout(2500);
+  if (await page.locator('#go').isVisible()) {
+    await addBlock(page);
+    await page.dispatchEvent('#flip', 'mousedown');
+    await page.waitForURL(/home\.html/);
+  }
+  await openHome(page);
+  const rows = await dbQuery(page, 'select name from projects where deleted = \'NO\'');
+  expect(rows.map((r) => r.NAME)).toContain('Prova personatge');
+});
+
 test('el filtre d\'SVG no canvia cap dibuix de la biblioteca', async ({ page }) => {
   const app = new URL('../../src/app/', import.meta.url);
   const source = readFileSync(new URL('src/utils/SafeSVG.js', app), 'utf8');

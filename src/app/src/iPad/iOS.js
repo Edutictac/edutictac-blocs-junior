@@ -87,8 +87,8 @@ export default class iOS {
     static setfield (db, id, fieldname, val, fcn) {
         var json = {};
         var keylist = [fieldname + ' = ?', 'mtime = ?'];
-        json.values = [val, (new Date()).getTime().toString()];
-        json.stmt = 'update ' + db + ' set ' + keylist.toString() + ' where id = ' + id;
+        json.values = [val, (new Date()).getTime().toString(), id];
+        json.stmt = 'update ' + db + ' set ' + keylist.toString() + ' where id = ?';
         iOS.stmt(json, fcn);
     }
 

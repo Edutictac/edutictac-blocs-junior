@@ -263,8 +263,8 @@ export default class IO {
         var json = {};
         var keylist = ['version = ?', 'deleted = ?', 'name = ?', 'json = ?', 'thumbnail = ?', 'mtime = ?'];
         json.values = [obj.version, obj.deleted, obj.name, JSON.stringify(obj.json),
-            JSON.stringify(obj.thumbnail), (new Date()).getTime().toString()];
-        json.stmt = 'update ' + database + ' set ' + keylist.toString() + ' where id = ' + obj.id;
+            JSON.stringify(obj.thumbnail), (new Date()).getTime().toString(), obj.id];
+        json.stmt = 'update ' + database + ' set ' + keylist.toString() + ' where id = ?'; // junior: l'id pot vindre de l'adreça
         iOS.stmt(json, fcn);
     }
 
@@ -273,8 +273,8 @@ export default class IO {
     static setProjectIsGift (obj, fcn) {
         var json = {};
         var keylist = ['isgift = ?'];
-        json.values = [obj.isgift];
-        json.stmt = 'update ' + database + ' set ' + keylist.toString() + ' where id = ' + obj.id;
+        json.values = [obj.isgift, obj.id];
+        json.stmt = 'update ' + database + ' set ' + keylist.toString() + ' where id = ?';
         iOS.stmt(json, fcn);
     }
 
