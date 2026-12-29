@@ -101,3 +101,48 @@ test('si el permís arriba quan ja s\'ha tancat el diàleg, el micròfon no es q
   await page.waitForTimeout(2500);
   expect(await micStates(page)).toEqual(['ended']);
 });
+
+test('la veu guardada torna a sonar, s\'exporta i s\'importa igual', async ({ page, browser }) => {
+  await watch(page);
+  await spyMic(page);
+  const voice = await projectWithVoice(page);
+
+  // la gravació guardada es pot tornar a sentir
+  await projectThumbs(page).first().click();
+  await waitEditor(page);
+  expect(await canPlay(page, voice.MD5)).toBe('sona');
+
+  // exportar inclou la veu
+  await page.click('#projectinfo');
+  await expect(page.locator('#infoboxShareButtonSave')).toBeVisible();
+  const download = page.waitForEvent('download', { timeout: 15000 });
+  await page.dispatchEvent('#infoboxShareButtonSave', 'mousedown');
+  const sjr = readFileSync(await (await download).path());
+  const zip = await JSZip.loadAsync(sjr);
+  const audio = await zip.file(`project/sounds/${voice.MD5}`).async('nodebuffer');
+  expect(audio.subarray(0, 4).toString('hex')).toBe('1a45dfa3'); // capçalera WebM
+
+  // importar en un altre navegador conserva exactament els mateixos bytes
+  const ctx = await browser.newContext({ serviceWorkers: 'block' });
+  const other = await ctx.newPage();
+  await watch(other);
+  await openHome(other);
+  await importSjr(other, sjr);
+  await expect(projectThumbs(other)).toHaveCount(1);
+  const [copy] = await voices(other);
+  expect(copy.MD5).toBe(voice.MD5);
+  expect(Buffer.from(copy.CONTENTS, 'base64').equals(audio)).toBe(true);
+  await ctx.close();
+});
+
+test('les veus guardades per versions anteriors es recuperen', async ({ page }) => {
+  await watch(page);
+  const voice = await projectWithVoice(page);
+  await page.evaluate((name) => window.tablet.database_stmt(JSON.stringify({
+    stmt: 'update projectfiles set contents = \'data:audio/ogg; codecs=opus;base64,\' || contents where md5 = ?', values: [name]
+  })), voice.MD5);
+  expect(await page.evaluate((name) => window.tablet.io_getfile(name), voice.MD5)).toBe(voice.CONTENTS);
+  await projectThumbs(page).first().click();
+  await waitEditor(page);
+  expect(await canPlay(page, voice.MD5)).toBe('sona');
+});

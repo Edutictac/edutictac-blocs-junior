@@ -64,7 +64,9 @@ function librarySoundCandidates(name) {
   return candidates.filter(isLocalUrl);
 }
 
-function audioMimeFor(name) {
+function audioMimeFor(name, base64) {
+  // junior: Safari grava en MP4 encara que el fitxer es diga .webm ("....ftyp" en base64)
+  if (/^AAAA.[GWm2]Z0eX/.test(base64)) return 'audio/mp4';
   const ext = String(name).split('.').pop().toLowerCase();
   switch (ext) {
     case 'mp3': return 'audio/mp3';
@@ -145,7 +147,7 @@ const webBackend = {
   io_getAudioData(name) {
     const fromDb = readProjectFile(name);
     if (fromDb) {
-      return `data:${audioMimeFor(name)};base64,${fromDb}`;
+      return `data:${audioMimeFor(name, fromDb)};base64,${fromDb}`;
     }
     // Biblioteca: tornem una URL; l'element Audio la carregara (amb fallback).
     const candidates = librarySoundCandidates(name);
@@ -278,7 +280,7 @@ class ElectronDesktopInterface {
     if (!this.currentAudio[name]) {
       const fromDb = readProjectFile(name);
       if (fromDb) {
-        this.loadSoundFromDataURI(name, `data:${audioMimeFor(name)};base64,${fromDb}`);
+        this.loadSoundFromDataURI(name, `data:${audioMimeFor(name, fromDb)};base64,${fromDb}`);
       } else {
         // Biblioteca: provem les rutes candidates fins que una carrega.
         const candidates = librarySoundCandidates(name);
@@ -434,8 +436,9 @@ class ElectronDesktopInterface {
           let fileReader = new FileReader();
           fileReader.onload = function () {
             // saving new sound...  will save as a webm file.
+            // junior: com la resta de fitxers, només el base64, sense la capçalera data:
             electronDesktopInterface.io_setmedianame(
-              fileReader.result,
+              fileReader.result.split(",")[1],
               filename,
               "webm"
             );

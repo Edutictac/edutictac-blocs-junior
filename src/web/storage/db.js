@@ -108,7 +108,9 @@ export function stmt(jsonStrOrObj) {
 
 export function readProjectFile(md5name) {
   const out = rows({ stmt: 'select CONTENTS from PROJECTFILES where MD5 = ?', values: [md5name] });
-  return out.length > 0 ? out[0].CONTENTS : null;
+  const contents = out.length > 0 ? out[0].CONTENTS : null;
+  // les primeres versions guardaven la veu amb la capçalera "data:...;base64,"
+  return /^data:/.test(contents) ? contents.slice(contents.indexOf(',') + 1) : contents;
 }
 
 export function writeProjectFile(name, contents) {
