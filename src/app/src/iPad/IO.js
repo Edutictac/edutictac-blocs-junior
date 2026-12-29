@@ -715,6 +715,13 @@ export default class IO {
             // File data and base64-encoded data
             var data = file.data;
             var b2data = btoa(data);
+            // junior: si ja hi ha un fitxer amb eixe nom, és d'un altre projecte: no es canvia
+            iOS.getfile(name + '.' + ext, function (stored) {
+                if (stored) {
+                    b2data = stored;
+                    data = atob(stored);
+                }
+            });
 
             if (subFolder == 'thumbnails' || subFolder == 'sounds') {
                 // Save these immediately to the filesystem - no additional processing necessary

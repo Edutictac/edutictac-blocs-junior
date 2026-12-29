@@ -152,6 +152,20 @@ test('un .sjr que s\'expandix massa es rebutja sense crear cap projecte', async 
   expect(await dbQuery(page, 'select count(*) n from projectfiles where md5 like \'gros%\'')).toEqual([{ n: 0 }]);
 });
 
+test('un .sjr no substituïx els dibuixos ni la veu que ja hi ha', async ({ page }) => {
+  await watch(page);
+  await openHome(page);
+  await importSjr(page, await buildSjr({ files: { 'project/sounds/veu-propia.webm': 'original' } }));
+  await expect(projectThumbs(page)).toHaveCount(1);
+  const before = await dbQuery(page, 'select md5, contents from projectfiles order by md5');
+  await importSjr(page, await buildSjr({
+    files: { [`project/characters/${CHARACTER}`]: svg('<rect width="120" height="120"/>'), 'project/sounds/veu-propia.webm': 'canviat' }
+  }));
+  await expect(projectThumbs(page)).toHaveCount(2);
+  const after = await dbQuery(page, 'select md5, contents from projectfiles order by md5');
+  for (const row of before.filter((r) => r.MD5 !== 'homescroll.sjr')) expect(after).toContainEqual(row);
+});
+
 test('un .sjr amb un dibuix que no és SVG es rebutja sencer', async ({ page }) => {
   await watch(page);
   await openHome(page);
