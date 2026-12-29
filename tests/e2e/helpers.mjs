@@ -34,12 +34,17 @@ export async function waitEditor (page) {
   await page.waitForURL(/editor\.html/);
   await expect(page.locator('#projectinfo')).toBeVisible();
   await expect(page.locator('#go')).toBeVisible();
+  // la cortina de càrrega tapa l'editor: un bloc arrossegat abans no arribaria enlloc
+  await expect(page.locator('#backdrop')).toBeHidden();
   // deixa acabar la carrega asincrona de pagines i personatges
   await page.waitForTimeout(1500);
 }
 
 // Arrossega el primer bloc de la paleta a l'area de programes (marca el projecte com a canviat).
 export async function addBlock (page) {
+  const placed = page.locator('.scripts canvas');
+  const before = await placed.count();
+  await expect(page.locator('#palette > div').first()).toBeVisible();
   const block = await page.locator('#palette > div').first().boundingBox();
   const area = await page.locator('.scripts').first().boundingBox();
   const x = block.x + block.width / 2;
@@ -49,7 +54,7 @@ export async function addBlock (page) {
   await page.mouse.move(x + 20, y + 20, { steps: 5 });
   await page.mouse.move(area.x + area.width / 3, area.y + area.height / 2, { steps: 10 });
   await page.mouse.up();
-  await page.waitForTimeout(500);
+  await expect.poll(() => placed.count()).toBeGreaterThan(before);
 }
 
 // Projectes de l'usuari al lobby (sense les targetes «nou» i «importa»).
