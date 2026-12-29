@@ -298,6 +298,8 @@ class ElectronDesktopInterface {
       iOS.soundDone(name); // eslint-disable-line no-undef
     };
     audio.onerror = () => {
+      // junior: una gravació nova pot haver ocupat el lloc mentrestant
+      if (this.currentAudio[name] !== audio) return;
       this.loadSoundFromCandidates(name, candidates, index + 1);
     };
     this.currentAudio[name] = audio;
@@ -422,12 +424,13 @@ class ElectronDesktopInterface {
       let electronDesktopInterface = this;
 
       let audioCaptureElement = this.getAudioCaptureElement();
+      audioCaptureElement.stopRecord();
 
       if (keep === "YES") {
-        let blob = audioCaptureElement.captureRecordingAsBlob();
-        if (blob) {
-          let filename = audioCaptureElement.getId();
-
+        let filename = audioCaptureElement.getId();
+        audioCaptureElement.whenRecorded().then(function () {
+          let blob = audioCaptureElement.captureRecordingAsBlob();
+          if (!blob) return;
           let fileReader = new FileReader();
           fileReader.onload = function () {
             // saving new sound...  will save as a webm file.
@@ -442,7 +445,7 @@ class ElectronDesktopInterface {
             );
           };
           fileReader.readAsDataURL(blob);
-        }
+        });
       }
     } catch (e) {
       debugLog("Error saving sound", e);
@@ -607,6 +610,10 @@ class AudioCapture {
   }
   startRecord(constraints) {
     this.savedBlob = null;
+    this.chunks = null;
+    this.recorded = null;
+    // junior: el permís pot arribar quan ja s'ha tancat el diàleg (vegeu beginStartRecord)
+    this.wantsMic = true;
 
     constraints = constraints || { audio: true };
     if (navigator.mediaDevices.getUserMedia) {
@@ -618,14 +625,34 @@ class AudioCapture {
   }
 
   beginStartRecord(stream) {
-    if (!this.isRecordingPermitted) {
-      throw new Error("Recording audio is turned off");
+    if (!this.wantsMic || !this.isRecordingPermitted) {
+      stream.getTracks().forEach((track) => track.stop());
+      return;
     }
+    this.releaseMic();
     this.chunks = null;
     this.currentStream = stream;
-    this.mediaRecorder = new MediaRecorder(stream);
-    this.mediaRecorder.ondataavailable = this.onRecordData.bind(this);
-    this.mediaRecorder.start();
+    const recorder = new MediaRecorder(stream);
+    this.mediaRecorder = recorder;
+    recorder.ondataavailable = this.onRecordData.bind(this);
+    // junior: les dades arriben després de stop(); qui les necessita ha d'esperar
+    this.recorded = new Promise((resolve) => {
+      recorder.onstop = resolve;
+    });
+    recorder.start();
+  }
+
+  /** junior: apaga el micròfon (sense això el navegador el manté obert) */
+  releaseMic() {
+    if (this.currentStream) {
+      this.currentStream.getTracks().forEach((track) => track.stop());
+      this.currentStream = null;
+    }
+  }
+
+  /** junior: s'acompleix quan la gravació parada ja té totes les dades */
+  whenRecorded() {
+    return Promise.resolve(this.recorded);
   }
 
   onError(e) {
@@ -646,18 +673,10 @@ class AudioCapture {
     if (this.savedBlob) return this.savedBlob;
 
     try {
-      if (!this.chunks || this.chunks.length == 0) {
-        if (this.mediaRecorder && this.mediaRecorder.state != "inactive") {
-          this.mediaRecorder.requestData();
-        }
-      }
+      if (!this.chunks || this.chunks.length == 0) return null;
 
-      if (!this.chunks) return null;
-
-      let blob = new Blob(this.chunks, { type: "audio/ogg; codecs=opus" });
+      let blob = new Blob(this.chunks, { type: this.chunks[0].type });
       this.chunks = [];
-
-      this.audioElement.srcObject = this.currentStream;
 
       this.savedBlob = blob;
       return this.savedBlob;
@@ -668,16 +687,15 @@ class AudioCapture {
     }
   }
   stopRecord() {
+    this.wantsMic = false;
     this.stopAudioMeter();
 
-    if (this.mediaRecorder) {
-      //this.mediaRecorder.stop();
-
-      // https://developer.mozilla.org/en-US/docs/Web/API/MediaRecorder/ondataavailable
-      this.mediaRecorder.requestData();
+    // junior: si el micròfon s'ha desconnectat, la gravació ja està parada
+    if (this.mediaRecorder && this.mediaRecorder.state != "inactive") {
       this.mediaRecorder.stop();
     }
     this.mediaRecorder = null;
+    this.releaseMic();
   }
 
   stopPlay() {
@@ -692,9 +710,9 @@ class AudioCapture {
       this.stopRecord();
     }
 
-    let blob = this.captureRecordingAsBlob();
-
-    if (blob) {
+    this.whenRecorded().then(() => {
+      let blob = this.captureRecordingAsBlob();
+      if (!blob) return;
       let fileReader = new FileReader();
       fileReader.onload = function () {
         this.audioPlaybackElement = new Audio(fileReader.result);
@@ -702,7 +720,7 @@ class AudioCapture {
         this.tryPlayAudio(this.audioPlaybackElement);
       }.bind(this);
       fileReader.readAsDataURL(blob);
-    }
+    });
   }
   /** calls play on an HTML audio element, takes care of promise */
   tryPlayAudio(audioElement) {
