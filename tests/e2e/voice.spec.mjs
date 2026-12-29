@@ -188,3 +188,59 @@ test('esborrar un projecte no toca la veu que usa un altre', async ({ page }) =>
   await expect(projectThumbs(page)).toHaveCount(1);
   expect(await voices(page)).toEqual([voice]);
 });
+
+test('un projecte amb veu i dibuix propis fa l\'anada i tornada sense cap canvi', async ({ page, browser }) => {
+  const w = await watch(page);
+  await newProjectAtSounds(page);
+  await press(page, '#id_record');
+  await page.waitForTimeout(1200);
+  await press(page, '.recorddone');
+  await expect.poll(async () => (await voices(page)).length).toBe(1);
+  await page.waitForTimeout(700);
+  // un traç en l'editor de pintura
+  await page.locator('.spritethumb.on .brush').dispatchEvent('mousedown');
+  await expect(page.locator('#layer1 > *').first()).toBeAttached();
+  await page.waitForTimeout(700);
+  const box = await page.locator('#workspacebkg').boundingBox();
+  await page.mouse.move(box.x + 60, box.y + 60);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 140, box.y + 90, { steps: 8 });
+  await page.mouse.move(box.x + 90, box.y + 160, { steps: 8 });
+  await page.mouse.up();
+  await page.waitForTimeout(300);
+  await press(page, '#donecheck');
+  await expect.poll(async () => (await dbQuery(page, 'select md5 from usershapes')).length).toBe(1);
+  await page.waitForTimeout(1500);
+
+  const unzip = async (p) => {
+    await p.click('#projectinfo');
+    await expect(p.locator('#infoboxShareButtonSave')).toBeVisible();
+    const download = p.waitForEvent('download', { timeout: 15000 });
+    await p.dispatchEvent('#infoboxShareButtonSave', 'mousedown');
+    const sjr = readFileSync(await (await download).path());
+    const zip = await JSZip.loadAsync(sjr);
+    const files = {};
+    for (const f of Object.values(zip.files)) if (!f.dir) files[f.name] = await f.async('base64');
+    const data = JSON.parse(Buffer.from(files['project/data.json'], 'base64').toString());
+    delete files['project/data.json'];
+    return { sjr, files, data };
+  };
+  const first = await unzip(page);
+  const folders = Object.keys(first.files).map((f) => f.split('/')[1]).sort();
+  expect(folders).toEqual(['characters', 'sounds', 'thumbnails']);
+
+  const ctx = await browser.newContext({ serviceWorkers: 'block' });
+  const other = await ctx.newPage();
+  const w2 = await watch(other);
+  await openHome(other);
+  await importSjr(other, first.sjr);
+  await expect(projectThumbs(other)).toHaveCount(1);
+  await projectThumbs(other).first().click();
+  await waitEditor(other);
+  const second = await unzip(other);
+  expect(second.files).toEqual(first.files);
+  expect(second.data.json).toEqual(first.data.json);
+  expect(second.data.name).toBe(first.data.name);
+  await ctx.close();
+  expect([...w.errors, ...w2.errors]).toEqual([]);
+});
