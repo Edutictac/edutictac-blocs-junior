@@ -31,9 +31,9 @@ import {
   removeProjectFile,
   cleanProjectFiles,
   initDb,
-  isPersistent,
-  saveNow
+  flush
 } from './storage/db.js';
+import { setStorageState } from './storageWarning.js';
 
 function syncGetText(url) {
   if (!isLocalUrl(url)) return null;
@@ -1082,33 +1082,18 @@ class CameraPickerDialog {
 // iOS.waitForInterface() fa polling de window.tablet, de manera que cap pantalla
 // arranca abans que la base de dades siga util.
 async function startTabletInterface() {
-  await initDb();
+  // un id numeric es un projecte guardat; la resta son plantilles
+  const saved = /editor\.html\?(?:.*&)?pmd5=(\d+)(?:&|$)/.exec(window.location.href);
+  await initDb({
+    needsProject: saved && saved[1],
+    // tornar-ho a provar es recarregar: el treball pendent queda en la pestanya
+    onState: (state) => setStorageState(state, () => window.location.reload()),
+    onRecover: () => window.dispatchEvent(new Event('blocsjunior:recovered'))
+  });
   window.tablet = new ElectronDesktopInterface();
   // Buida la base de dades a IndexedDB abans de canviar de pagina (vegeu iOS.gotoPage).
-  window.tablet.flushStorage = saveNow;
+  window.tablet.flushStorage = flush;
   window.__blocsJuniorReady = true;
-  if (!isPersistent()) showNoStorageWarning();
-}
-
-// Avis visible quan el navegador no deixa desar (IndexedDB no respon).
-function showNoStorageWarning() {
-  const texts = {
-    ca: 'Aquest navegador no deixa desar: els projectes es perdran en tancar. Prova de recarregar o usa un altre navegador.',
-    es: 'Este navegador no permite guardar: los proyectos se perderán al cerrar. Prueba a recargar o usa otro navegador.',
-    en: 'This browser cannot save: projects will be lost when closed. Try reloading or use another browser.'
-  };
-  let lang = 'ca';
-  try { lang = localStorage.getItem('localization') || 'ca'; } catch (e) { /* sense emmagatzematge */ }
-  const show = () => {
-    const bar = document.createElement('div');
-    bar.id = 'nostoragewarning';
-    bar.textContent = texts[lang] || texts.ca;
-    bar.style.cssText = 'position:fixed;bottom:0;left:0;right:0;z-index:2147483646;padding:8px 40px 8px 12px;' +
-      'background:#c0392b;color:#fff;font:bold 15px sans-serif;text-align:center';
-    bar.onclick = () => bar.remove();
-    document.body.appendChild(bar);
-  };
-  if (document.body) show(); else document.addEventListener('DOMContentLoaded', show);
 }
 
 startTabletInterface().catch((error) => {
