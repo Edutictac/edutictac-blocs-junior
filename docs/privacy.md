@@ -19,7 +19,8 @@ L'aplicació és un lloc estàtic. En règim normal:
 | Origen | Destí | Mètode | Contingut | Observacions |
 |---|---|---|---|---|
 | Navegador | **Mateix domini** (`blocs-junior.edutictac.es`) | GET | HTML, JS, WASM, CSS, fonts, imatges, sons, plantilles | Únic origen permés |
-| Navegador | — | — | — | **Cap connexió a tercers** |
+| Navegador (només la portada) | `commons.edutictac.es` | GET | `account-embed.js`, enllaç «Inici» | Únic script d'un altre domini; no rep dades, però s'executa en l'origen de l'app |
+| Navegador | — | — | — | **Cap altra connexió** |
 
 - **No hi ha** crides a Scratch, Google, Firebase, CDN, fonts externes, xats, ni serveis
   comercials.
@@ -48,10 +49,14 @@ Durant la Fase 3 cal eliminar:
 | Dada | Ubicació | Contingut | S'exporta? |
 |---|---|---|---|
 | Projectes | IndexedDB (blob SQLite) | noms, JSON dels projectes, miniatures, assets (SVG/PNG/àudio) | Només si l'usuari exporta `.sjr` |
+| Treball pendent d'escriure | `sessionStorage` | les files encara no confirmades en IndexedDB (projecte, dibuixos, veu) | No; s'esborra en confirmar-se l'escriptura o en tancar la pestanya |
 | Preferència d'idioma | `localStorage` o `settings` | codi d'idioma | No |
 | Configuració d'app | fitxers estàtics | `settings.json`, `brand.js` | No |
 
 - **Cap dada s'envia a cap servidor.**
+- En esborrar un projecte s'esborra també la veu gravada que cap altre projecte use, i la base
+  de dades es compacta perquè no en queden restes. Els dibuixos propis seguixen en la biblioteca.
+- El micròfon s'apaga en parar la gravació o en tancar el diàleg.
 - L'export/import `.sjr` és una acció **explícita** de l'usuari i genera un fitxer local.
 - No es guarden noms reals per defecte (els projectes els anomena l'usuari o el sistema).
 

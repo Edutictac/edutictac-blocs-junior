@@ -32,16 +32,20 @@ d'autenticació, SSRF, ni exfiltració via API.
 
 L'importació `.sjr` (zip amb `project/data.json` + assets) és el punt més sensible.
 
-- **Zip slip / path traversal**: validar que cada entrada del zip no conté `../` ni rutes
-  absolutes. JSZip ja ho mitiga parcialment, però cal comprovar-ho explícitament.
+- **Zip slip / path traversal**: no hi ha sistema de fitxers; de cada entrada només s'usa el
+  nom final com a clau, i les rutes que no són `carpeta/tipus/nom.ext` s'ignoren.
 - **Fitxers grans / bombes zip**: limitar la mida total i el nombre d'entrades; rebutjar
-  zips que superen un llindar (p. ex. 50 MB descomprimits).
+  zips que superen un llindar.
 - **`data.json`**: validar el JSON (versió, tipus) abans de carregar-lo; rebutjar versions
   desconegudes (el codi ja comprova `projectVersion > currentVersion`).
 - **Assets SVG**: els SVG poden contindre `<script>`, `onload=`, `<foreignObject>`, o
   `xlink:href` a URLs remotes. Cal **sanejar-los** abans d'injectar-los al DOM (llibreria
   tipus DOMPurify, o filtratge estricte d'etiquetes/atributs) i no permetre recursos
   externs.
+- **Implementat**: `utils/SafeSVG.js` (llista d'elements permesos; tot SVG passa per
+  `parseSVG` abans d'entrar en el DOM) i `IO.readSjrEntries` / `IO.checkSjrProject` (100 MB
+  expandits com a màxim, només les carpetes conegudes, referències sense adreces). Es valida
+  tot abans de guardar res i un import no substituïx mai un fitxer existent.
 - **Codificació**: treballar sempre amb `Uint8Array`/`Blob`, no amb `eval` ni
   `Function(...)`.
 
@@ -138,11 +142,11 @@ frame-ancestors 'none';
 
 ## 11. Checklist de seguretat per a la 0.1
 
-1. [ ] Validació d'importació `.sjr` (zip slip, mida, JSON, version).
-2. [ ] Sanejament d'SVG importats.
+1. [x] Validació d'importació `.sjr` (zip slip, mida, JSON, version).
+2. [x] Sanejament d'SVG importats.
 3. [ ] CSP sense orígens externs.
 4. [ ] Cap `eval`/`Function`/`innerHTML` amb dades d'usuari.
-5. [ ] Permisos d'àudio gestionats amb degradació.
+5. [x] Permisos d'àudio gestionats amb degradació.
 6. [ ] `URL.revokeObjectURL` on calga.
 7. [ ] Service worker amb versió i abast limitat.
 8. [ ] `npm audit` net (o justificat).

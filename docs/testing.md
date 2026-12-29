@@ -50,6 +50,14 @@ obertura, importació i exportació. Les marcades estan automatitzades (§4).
 - [x] **Cap petició fora de l'origen** (portada, lobby, editor i fitxes).
 - [ ] El service worker es registra (en producció; les proves el bloquegen).
 
+### 3.0 Seguretat, veu i pèrdua de treball
+- [x] `security.spec.mjs`: SVG amb codi, referències de fora, zips que s'expandixen, SQL en
+  l'adreça, noms amb HTML i la CSP de `docker/nginx.conf`.
+- [x] `voice.spec.mjs` (només Chromium, amb micròfon simulat): micròfon apagat, veu que es
+  conserva, s'exporta i s'esborra amb el projecte.
+- [x] `persistence.spec.mjs`: IndexedDB lent, bloquejat o ple, i recàrregues immediates.
+- [ ] En tauleta real: vegeu la llista tàctil; Playwright no té micròfon simulat en WebKit.
+
 ### 3.2 Creació de projecte
 - [x] «Projecte nou» crea un projecte i, amb un bloc afegit, apareix a la llista del lobby.
 - [x] Obrir un repte (mode *storyStarter*) no crea cap projecte fins que es modifica.
