@@ -54,7 +54,7 @@ El codi heretat construeix DOM amb `newHTML`/`innerHTML` en alguns punts i usa
 
 ```
 default-src 'self';
-script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://commons.edutictac.es;
+script-src 'self' 'wasm-unsafe-eval' https://commons.edutictac.es;
 style-src 'self' 'unsafe-inline' https://commons.edutictac.es;   ← avaluar si es pot evitar
 img-src 'self' data: blob:;
 media-src 'self' data: blob:;
@@ -73,8 +73,8 @@ frame-ancestors 'none';
   ⚠️ `https://commons.edutictac.es` en `script-src` i `style-src` només carrega l'enllaç
   «Inici» comú (`account-embed.js` en mode `home`). No s'obri `connect-src`: eixe mode no
   consulta cap sessió ni envia res a Commons.
-  ⚠️ `'unsafe-inline'` en `script-src` és necessari per l'script inline de cada pàgina que
-  defineix `window.scratchJrPage`. Es pot eliminar quan es refactore a un fitxer.
+  ⚠️ `script-src` no porta `'unsafe-inline'`: cada pàgina es declara amb
+  `<meta name="scratchjr-page">`. No s'han d'afegir scripts ni `onclick=` dins de l'HTML.
 - Evitar `innerHTML` amb dades d'usuari; usar `textContent` sempre que siga possible.
 - Els noms de projecte i de personatge s'han de tractar com a text, mai com a HTML.
 - Cap `eval`, `new Function`, ni `setTimeout(string, ...)`.

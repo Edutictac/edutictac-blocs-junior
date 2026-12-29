@@ -9,6 +9,10 @@ import brand from './web/brand/brand.js';
 import { installTouchShim } from './web/touchShim.js';
 import { installViewportGuard } from './web/viewport.js';
 
+// La pàgina es declara amb un <meta>: així la CSP no ha de permetre scripts incrustats.
+const pageMeta = document.querySelector('meta[name="scratchjr-page"]');
+if (pageMeta) window.scratchJrPage = pageMeta.content;
+
 installTouchShim();
 // En mode diagnosi no tapem la pantalla amb l'avis de girar.
 if (!debugMode) installViewportGuard();

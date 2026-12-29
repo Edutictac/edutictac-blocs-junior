@@ -147,10 +147,16 @@ function page (lang, title, bar, body) {
 <main>
 ${body}
 </main>
+<script src="../print.js"></script>
 </body>
 </html>
 `;
 }
+
+// fitxer a part: la CSP del servidor no admet codi incrustat
+mkdirSync(out, { recursive: true });
+writeFileSync(join(out, 'print.js'),
+  "document.querySelectorAll('.print').forEach((b) => { b.onclick = () => window.print(); });\n");
 
 let total = 0;
 for (const lang of Object.keys(LANGS)) {
@@ -169,7 +175,7 @@ for (const lang of Object.keys(LANGS)) {
     const open = meta.plantilla
       ? `<a class="primary" href="../../editor.html?pmd5=${encodeURIComponent(meta.plantilla).replace(/%2F/g, '/')}&amp;mode=storyStarter">${t.open}</a>`
       : '';
-    const bar = `${open}<button type="button" onclick="window.print()">${t.print}</button>` +
+    const bar = `${open}<button type="button" class="print">${t.print}</button>` +
       `<a href="index.html">${t.back}</a><span class="spacer"></span><a href="${other}" lang="${OTHER[lang]}">${t.other}</a>`;
     writeFileSync(join(out, lang, name), page(lang, title, bar, markdown(body)));
     cards.push(`<li><a href="${name}">${inline(title)}</a></li>`);

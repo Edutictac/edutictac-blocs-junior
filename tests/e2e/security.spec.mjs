@@ -235,3 +235,43 @@ test('el filtre d\'SVG no canvia cap dibuix de la biblioteca', async ({ page }) 
   }).map(([name]) => name), files);
   expect(changed).toEqual([]);
 });
+
+test('amb la CSP del servidor l\'aplicació funciona i el codi incrustat no s\'executa', async ({ page }) => {
+  const conf = readFileSync(new URL('../../docker/nginx.conf', import.meta.url), 'utf8');
+  const csp = conf.match(/Content-Security-Policy "([^"]+)"/)[1];
+  await page.route(/\.html/, async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, headers: { ...response.headers(), 'content-security-policy': csp } });
+  });
+  await page.addInitScript(() => {
+    document.addEventListener('securitypolicyviolation', (e) => {
+      (window.__csp = window.__csp || []).push(`${e.effectiveDirective} ${e.blockedURI}`);
+    });
+  });
+  const violations = () => page.evaluate(() => window.__csp || []);
+  const w = await watch(page);
+  for (const url of ['index.html', 'gettingstarted.html', 'home.html?place=book', 'fitxes/ca/01-junior-camina.html']) {
+    await page.goto(url);
+    await page.waitForTimeout(700);
+    expect(await violations(), url).toEqual([]);
+  }
+  await page.evaluate(() => { window.print = () => { window.__printed = true; }; });
+  await page.click('button.print');
+  expect(await page.evaluate(() => window.__printed)).toBe(true);
+
+  await openHome(page);
+  await importSjr(page, await buildSjr());
+  await expect(projectThumbs(page)).toHaveCount(1);
+  expect(await violations()).toEqual([]);
+  await projectThumbs(page).first().click();
+  await waitEditor(page);
+  await addBlock(page);
+  await page.click('#go');
+  await page.waitForTimeout(500);
+  expect(await violations()).toEqual([]);
+
+  await page.evaluate(() => { document.body.insertAdjacentHTML('beforeend', '<img src="data:," onerror="window.__pwned=9">'); });
+  await page.waitForTimeout(300);
+  expect(await pwned(page)).toBeUndefined();
+  expect(w.errors).toEqual([]);
+});
