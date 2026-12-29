@@ -163,6 +163,13 @@ test('un .sjr amb un dibuix que no és SVG es rebutja sencer', async ({ page }) 
   await expect(projectThumbs(page)).toHaveCount(0);
 });
 
+test('un repte exportat i importat apareix en Els meus projectes', async ({ page }) => {
+  await watch(page);
+  await openHome(page);
+  await importSjr(page, await buildSjr({ edit: (d) => { d.gallery = 'reptes:samples/JuniorWalks.txt'; } }));
+  await expect(projectThumbs(page)).toHaveCount(1);
+});
+
 test('els noms i les rutes estranyes es tracten com a text', async ({ page }) => {
   const w = await watch(page);
   const HTML = '<img src=x onerror="top.__pwned=8">\'); drop table projects;--';

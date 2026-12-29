@@ -659,6 +659,7 @@ export default class IO {
 
                 // junior: el lobby tambe ha d'esperar que es cree el projecte, no sols els recursos
                 saveExpected++;
+                delete jsonData.gallery; // junior: la còpia d'un repte s'ha de vore en "Els meus projectes"
                 IO.uniqueProjectName(jsonData, function (jsonData) {
                     jsonData.isgift = '1'; // Project will display with a bow and ribbon
                     IO.createProject(jsonData, function () {
