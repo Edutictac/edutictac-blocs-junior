@@ -1,0 +1,80 @@
+// Seguretat: contingut alié dins d'un .sjr i adreces manipulades.
+import { test, expect } from '@playwright/test';
+import { readFileSync, readdirSync } from 'node:fs';
+import {
+  watch, openHome, waitEditor, addBlock, projectThumbs, dbQuery, buildSjr, importSjr, CHARACTER
+} from './helpers.mjs';
+
+const PIXEL = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+const PAYLOAD = '<img xmlns="http://www.w3.org/1999/xhtml" src="data:," onerror="top.__pwned=1"/>' +
+  '<script>top.__pwned=2</script>' +
+  `<image width="9" height="9" xlink:href="${PIXEL}" onload="top.__pwned=3"/>` +
+  '<foreignObject width="9" height="9"><iframe xmlns="http://www.w3.org/1999/xhtml" srcdoc="&lt;script&gt;top.__pwned=4&lt;/script&gt;"/></foreignObject>' +
+  '<animate attributeName="x" dur="1ms" onbegin="top.__pwned=5"/>';
+const svg = (inner, attrs = '') => '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" ' +
+  `width="120" height="120" viewBox="0 0 120 120"${attrs}>${inner}</svg>`;
+const BALL = '<circle cx="60" cy="60" r="50" fill="#e0301e"/>';
+const EVIL_SVG = svg(BALL + PAYLOAD + `<g id="layer1" onclick="top.__pwned=6">${PAYLOAD}</g>`, ' onload="top.__pwned=7"');
+
+const pwned = (page) => page.evaluate(() => window.__pwned);
+
+test('un SVG amb codi dins d\'un .sjr no executa res', async ({ page }) => {
+  await watch(page);
+  await openHome(page);
+  await importSjr(page, await buildSjr({
+    edit: (d) => { d.json['page 1'].md5 = 'fonsdolent.svg'; },
+    files: { [`project/characters/${CHARACTER}`]: EVIL_SVG, 'project/backgrounds/fonsdolent.svg': EVIL_SVG }
+  }));
+  await page.waitForTimeout(1500);
+  expect(await pwned(page)).toBeUndefined();
+  await expect(projectThumbs(page)).toHaveCount(1);
+
+  await projectThumbs(page).first().click();
+  await waitEditor(page);
+  expect(await pwned(page)).toBeUndefined();
+
+  // l'editor de pintura inserix els nodes de l'SVG en la pàgina
+  await page.locator('.spritethumb.on .brush').dispatchEvent('mousedown');
+  await expect(page.locator('#layer1 circle').first()).toBeAttached();
+  await page.waitForTimeout(500);
+  expect(await pwned(page)).toBeUndefined();
+  await expect(page.locator('#layer1 iframe, #layer1 script, #layer1 img, #layer1 foreignObject')).toHaveCount(0);
+});
+
+test('un SVG amb comentaris i espais no penja l\'editor', async ({ page }) => {
+  const w = await watch(page);
+  await openHome(page);
+  await importSjr(page, await buildSjr({
+    files: {
+      [`project/characters/${CHARACTER}`]:
+        svg(`\n  <!-- u -->\n  <g>\n <!-- dos --> ${BALL}\n text solt <!-- tres -->\n</g>\n <!-- quatre -->\n`)
+    }
+  }));
+  await expect(projectThumbs(page)).toHaveCount(1);
+  await projectThumbs(page).first().click();
+  await waitEditor(page);
+  await expect(page.locator('#backdrop')).toBeHidden();
+  expect(w.errors).toEqual([]);
+});
+
+test('el filtre d\'SVG no canvia cap dibuix de la biblioteca', async ({ page }) => {
+  const app = new URL('../../src/app/', import.meta.url);
+  const source = readFileSync(new URL('src/utils/SafeSVG.js', app), 'utf8');
+  await page.goto('icon.svg'); // qualsevol pàgina de l'origen sense l'aplicació
+  await page.evaluate((code) => { window.parseSVG = new Function(`${code.replace('export function', 'function')}; return parseSVG;`)(); }, source);
+  const files = ['svglibrary', 'samples'].flatMap((d) => readdirSync(new URL(d, app))
+    .filter((f) => f.endsWith('.svg')).map((f) => [f, readFileSync(new URL(`${d}/${f}`, app), 'utf8')]));
+  expect(files.length).toBeGreaterThan(100);
+  const changed = await page.evaluate((list) => list.filter(([, text]) => {
+    // el codi heretat ja llevava els espais entre elements; els comentaris no dibuixen res
+    const str = text.replace(/>\s*</g, '><');
+    const doc = new DOMParser().parseFromString(str, 'text/xml');
+    const walker = doc.createTreeWalker(doc, NodeFilter.SHOW_COMMENT);
+    const comments = [];
+    while (walker.nextNode()) comments.push(walker.currentNode);
+    comments.forEach((c) => c.remove());
+    return new XMLSerializer().serializeToString(doc.documentElement) !==
+      new XMLSerializer().serializeToString(window.parseSVG(str));
+  }).map(([name]) => name), files);
+  expect(changed).toEqual([]);
+});

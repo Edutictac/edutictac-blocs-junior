@@ -24,6 +24,7 @@ import Events from '../../utils/Events';
 import Localization from '../../utils/Localization';
 import ScratchAudio from '../../utils/ScratchAudio';
 import Scripts from '../ui/Scripts';
+import {parseSVG} from '../../utils/SafeSVG';
 import {newHTML, newDiv, newP, gn,
     setCanvasSizeScaledToWindowDocumentHeight,
     DEGTOR, getIdFor, setProps, isTablet, isiOS,
@@ -102,11 +103,7 @@ export default class Sprite {
     }
 
     setSVG (str) {
-        var xmlDoc = new DOMParser().parseFromString(str, 'text/xml');
-        var extxml = document.importNode(xmlDoc.documentElement, true);
-        if (extxml.childNodes[0].nodeName == '#comment') {
-            extxml.removeChild(extxml.childNodes[0]);
-        }
+        var extxml = parseSVG(str);
         this.svg = extxml;
     }
 

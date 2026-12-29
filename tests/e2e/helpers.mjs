@@ -1,5 +1,7 @@
 // Utilitats comunes de les proves E2E.
 import { expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import JSZip from 'jszip';
 
 // Fixa l'idioma i recull errors de pagina i peticions fora de l'origen.
 // L'unic origen extern permes es el giny de compte compartit d'EduTicTac Commons
@@ -59,4 +61,24 @@ export function dbQuery (page, stmt) {
     const r = window.tablet.database_query(JSON.stringify({ stmt: s, values: [] }));
     return typeof r === 'string' ? JSON.parse(r) : r;
   }, stmt);
+}
+
+const FIXTURE_SJR = new URL('../fixtures/custom-character.sjr', import.meta.url).pathname;
+export const CHARACTER = '684d2fe4d5619c650e4360eaae236987.svg';
+
+// Construeix un .sjr de prova a partir del projecte de mostra.
+// edit(data) canvia el data.json; files afig o substitueix entrades del zip.
+export async function buildSjr ({ edit, files = {} } = {}) {
+  const zip = await JSZip.loadAsync(readFileSync(FIXTURE_SJR));
+  const data = JSON.parse(await zip.file('project/data.json').async('string'));
+  if (edit) edit(data);
+  zip.file('project/data.json', JSON.stringify(data));
+  for (const [name, content] of Object.entries(files)) zip.file(name, content);
+  return zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' });
+}
+
+export async function importSjr (page, buffer) {
+  const chooser = page.waitForEvent('filechooser');
+  await page.click('#importproject');
+  await (await chooser).setFiles({ name: 'prova.sjr', mimeType: 'application/zip', buffer });
 }

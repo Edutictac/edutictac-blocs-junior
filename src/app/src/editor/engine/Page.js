@@ -11,6 +11,7 @@ import MediaLib from '../../iPad/MediaLib';
 import Undo from '../ui/Undo';
 import Matrix from '../../geom/Matrix';
 import Vector from '../../geom/Vector';
+import {parseSVG} from '../../utils/SafeSVG';
 import {newHTML, newDiv, gn,
     setCanvasSizeScaledToWindowDocumentHeight,
     DEGTOR, getIdFor, setProps, isTablet} from '../../utils/lib';
@@ -157,11 +158,7 @@ export default class Page {
     }
 
     setSVG (str) {
-        var xmlDoc = new DOMParser().parseFromString(str, 'text/xml');
-        var extxml = document.importNode(xmlDoc.documentElement, true);
-        if (extxml.childNodes[0].nodeName == '#comment') {
-            extxml.removeChild(extxml.childNodes[0]);
-        }
+        var extxml = parseSVG(str);
         this.svg = extxml;
     }
 

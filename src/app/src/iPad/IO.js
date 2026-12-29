@@ -5,6 +5,7 @@ import MediaLib from './MediaLib';
 import {setCanvasSize, drawThumbnail, gn} from '../utils/lib';
 import Lobby from '../lobby/Lobby';
 import SVG2Canvas from '../utils/SVG2Canvas';
+import {parseSVG} from '../utils/SafeSVG';
 
 const database = 'projects';
 const collectLibraryAssets = false;
@@ -51,11 +52,7 @@ export default class IO {
 
     static getThumbnail (str, w, h, destw, desth) {
         str = str.replace(/>\s*</g, '><');
-        var xmlDoc = new DOMParser().parseFromString(str, 'text/xml');
-        var extxml = document.importNode(xmlDoc.documentElement, true);
-        if (extxml.childNodes[0].nodeName == '#comment') {
-            extxml.removeChild(extxml.childNodes[0]);
-        }
+        var extxml = parseSVG(str);
         var srccnv = document.createElement('canvas');
         setCanvasSize(srccnv, w, h);
         var ctx = srccnv.getContext('2d');
@@ -121,13 +118,13 @@ export default class IO {
         }
 
         function loadInnerImages (str, whenDone) {
-            var xmlDoc = new DOMParser().parseFromString(str, 'text/xml');
-            var extxml = document.importNode(xmlDoc.documentElement, true);
-            if (extxml.childNodes[0].nodeName == '#comment') {
-                extxml.removeChild(extxml.childNodes[0]);
-            }
+            var extxml = parseSVG(str);
             var images = IO.getImages(extxml, []);
             var imageCount = images.length;
+            if (imageCount < 1) { // junior: xlink:href sense cap imatge, o imatges filtrades
+                whenDone();
+                return;
+            }
             for (var i = 0; i < images.length; i++) {
                 var dataurl = images[i].getAttribute('xlink:href');
                 var svgimg = document.createElement('img');
@@ -136,6 +133,7 @@ export default class IO {
                     svgimg.onload = function () {
                         readToLad();
                     };
+                    svgimg.onerror = readToLad; // junior: una imatge trencada no ha de penjar la càrrega
                 } else {
                     readToLad();
                 }
@@ -145,7 +143,6 @@ export default class IO {
                 imageCount--;
                 if (imageCount < 1) {
                     extxml = null;
-                    xmlDoc = null;
                     whenDone();
                 }
             }
@@ -659,9 +656,9 @@ export default class IO {
                 // Save the character, generate its thumbnail, and add entry to the database
                 iOS.setmedianame(b2data, name, ext, function () { // Saves the SVG
                     // Parse SVG to determine width/height
-                    var svgParser = new DOMParser().parseFromString(data, 'text/xml');
-                    var width = svgParser.getElementsByTagName('svg')[0].width.baseVal.value;
-                    var height = svgParser.getElementsByTagName('svg')[0].height.baseVal.value;
+                    var svgRoot = parseSVG(data);
+                    var width = svgRoot.width.baseVal.value;
+                    var height = svgRoot.height.baseVal.value;
                     var scale = '0.5'; // fixed value - see PaintIO
 
                     IO.getImagesInSVG(data, gotSVGImages);

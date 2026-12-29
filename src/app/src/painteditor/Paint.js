@@ -16,6 +16,7 @@ import Camera from './Camera';
 import Events from '../utils/Events';
 import Transform from './Transform';
 import Vector from '../geom/Vector';
+import {parseSVG} from '../utils/SafeSVG';
 import {gn, newHTML, setCanvasSize, isTablet, getIdFor, isAndroid, setProps, hitRect, frame} from '../utils/lib';
 
 // Originally several files (Paint.js, PaintIO.js, PaintLayout.js)
@@ -1117,8 +1118,7 @@ export default class Paint {
     static createBkgFromXML (str) {
         nativeJr = str.indexOf('Scratch Jr') > -1;
         str = str.replace(/>\s*</g, '><');
-        var xmlDoc = new DOMParser().parseFromString(str, 'text/xml');
-        var extxml = document.importNode(xmlDoc.documentElement, true);
+        var extxml = parseSVG(str);
         var flat = Paint.skipUnwantedElements(extxml, []);
         for (var i = 0; i < flat.length; i++) {
             gn('layer1').appendChild(flat[i]);
@@ -1449,8 +1449,7 @@ export default class Paint {
         }
         Paint.setUpCanvasArea();
         str = str.replace(/>\s*</g, '><');
-        var xmlDoc = new DOMParser().parseFromString(str, 'text/xml');
-        var extxml = document.importNode(xmlDoc.documentElement, true);
+        var extxml = parseSVG(str);
         var flat = Paint.skipUnwantedElements(extxml, []);
         for (var i = 0; i < flat.length; i++) {
             gn('layer1').appendChild(flat[i]);
