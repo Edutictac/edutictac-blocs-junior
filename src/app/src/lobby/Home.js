@@ -58,6 +58,10 @@ export default class Home {
             if (!file) {
                 return;
             }
+            if (file.size > IO.maxSjrBytes) { // junior: no carreguem en memòria un fitxer enorme
+                window.alert(Localization.localize('SJR_IMPORT_ERROR'));
+                return;
+            }
             var reader = new FileReader();
             reader.onload = function () {
                 var b64 = String(reader.result).split(',')[1] || '';

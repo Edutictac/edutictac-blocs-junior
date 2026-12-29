@@ -10,6 +10,10 @@ import {parseSVG} from '../utils/SafeSVG';
 const database = 'projects';
 const collectLibraryAssets = false;
 
+// junior: límits i forma dels .sjr que s'importen
+const MAX_SJR_BYTES = 100 * 1024 * 1024;
+const sjrEntryRe = /^([^\/]+\/)?data\.json$|^[^\/]+\/(thumbnails|characters|backgrounds|sounds)\/[^\/.][^\/]*\.[a-z0-9]+$/i;
+
 // Sharing state
 let zipFile = null;
 let zipAssetsExpected = 0;
@@ -18,6 +22,10 @@ let zipFileName = '';
 let shareName = '';
 
 export default class IO {
+    static get maxSjrBytes () {
+        return MAX_SJR_BYTES;
+    }
+
     static get zipFileName () {
         return zipFileName;
     }
@@ -529,26 +537,85 @@ export default class IO {
     static loadProjectFromSjr (b64data) {
         return JSZip.loadAsync(b64data, {
             'base64': true
-        }).then(function (zip) {
-            var entries = [];
-            zip.forEach(function (relativePath, file) {
-                if (file.dir) {
-                    return;
-                }
-                var isJson = relativePath.split('/').pop() == 'data.json';
-                entries.push(file.async(isJson ? 'string' : 'binarystring').then(function (data) {
-                    return {relativePath: relativePath, dir: false, data: data};
-                }));
-            });
-            return Promise.all(entries);
-        }).then(function (entries) {
-            if (!entries.some(function (e) {
+        }).then(IO.readSjrEntries).then(function (entries) {
+            var project = entries.filter(function (e) {
                 return e.relativePath.split('/').pop() == 'data.json';
-            })) {
+            });
+            if (project.length != 1) {
                 throw new Error('No data.json in .sjr');
             }
+            IO.checkSjrProject(JSON.parse(project[0].data));
+            entries.forEach(IO.checkSjrImage);
             IO.processSjrEntries(entries);
         });
+    }
+
+    // junior: extrau els fitxers coneguts, un darrere de l'altre, i para si s'expandixen massa.
+    // La mida que declara el zip no és de fiar: es compten els bytes que van eixint.
+    static readSjrEntries (zip) {
+        var files = [];
+        zip.forEach(function (relativePath, file) {
+            if (!file.dir && sjrEntryRe.test(relativePath)) {
+                files.push(file);
+            }
+        });
+        var available = MAX_SJR_BYTES;
+        var entries = [];
+        function readNext () {
+            var file = files[entries.length];
+            if (!file) {
+                return entries;
+            }
+            return new Promise(function (resolve, reject) {
+                var chunks = [];
+                var isJson = file.name.split('/').pop() == 'data.json';
+                var stream = file.internalStream(isJson ? 'string' : 'binarystring');
+                stream.on('data', function (chunk) {
+                    available -= chunk.length;
+                    if (available < 0) {
+                        stream.pause();
+                        chunks = [];
+                        reject(new Error('.sjr too big'));
+                        return;
+                    }
+                    chunks.push(chunk);
+                }).on('error', reject).on('end', function () {
+                    resolve({relativePath: file.name, dir: false, data: chunks.join('')});
+                }).resume();
+            }).then(function (entry) {
+                entries.push(entry);
+                return readNext();
+            });
+        }
+        return Promise.resolve().then(readNext);
+    }
+
+    // junior: comprova el projecte abans de guardar res; si falla, no queda a mitges.
+    // Les referències són noms de fitxer (o samples/<nom>), mai adreces.
+    static checkSjrProject (data) {
+        function check (md5) {
+            if (md5 && !/^(samples\/)?[^\/\\:]+$/.test(md5)) {
+                throw new Error('Unexpected reference in .sjr');
+            }
+        }
+        check(data.thumbnail && data.thumbnail.md5);
+        data.json.pages.forEach(function (id) {
+            var page = data.json[id];
+            check(page.md5);
+            page.sprites.forEach(function (name) {
+                var sprite = page[name];
+                check(sprite.md5);
+                (sprite.sounds || []).forEach(check);
+            });
+        });
+    }
+
+    static checkSjrImage (entry) {
+        var folder = entry.relativePath.split('/')[1];
+        var fullName = entry.relativePath.split('/').pop();
+        if ((folder == 'characters' || folder == 'backgrounds') && !(fullName in MediaLib.keys)) {
+            parseSVG(entry.data);
+        }
     }
 
     static processSjrEntries (entries) {

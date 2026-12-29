@@ -96,6 +96,25 @@ test('un projecte ja guardat amb referències de fora no fa peticions ni trenca 
   expect(w.external).toEqual([]);
 });
 
+test('un .sjr amb referències de fora es rebutja', async ({ page }) => {
+  const w = await watch(page);
+  await openHome(page);
+  for (const edit of [
+    (d) => { d.json['page 1']['Junior 1'].sounds.push('//tercer.invalid/so.mp3'); },
+    (d) => { d.json['page 1']['Cactus 1'].md5 = 'https://tercer.invalid/c.svg'; },
+    (d) => { d.json['page 1'].md5 = 'https://tercer.invalid/fons.png'; },
+    (d) => { d.thumbnail.md5 = 'https://tercer.invalid/mini.png'; }
+  ]) {
+    const dialog = page.waitForEvent('dialog');
+    await importSjr(page, await buildSjr({ edit }));
+    await (await dialog).dismiss();
+  }
+  await page.reload();
+  await expect(page.locator('#newproject')).toBeVisible();
+  await expect(projectThumbs(page)).toHaveCount(0);
+  expect(w.external).toEqual([]);
+});
+
 test('una adreça amb pmd5 alié no carrega res de fora', async ({ page }) => {
   const w = await watch(page);
   await page.goto('editor.html?pmd5=https://tercer.invalid/projecte.txt&mode=edit');
@@ -119,6 +138,59 @@ test('una adreça amb SQL en pmd5 no sobreescriu els projectes', async ({ page }
   await openHome(page);
   const rows = await dbQuery(page, 'select name from projects where deleted = \'NO\'');
   expect(rows.map((r) => r.NAME)).toContain('Prova personatge');
+});
+
+test('un .sjr que s\'expandix massa es rebutja sense crear cap projecte', async ({ page }) => {
+  await watch(page);
+  await openHome(page);
+  const bomb = await buildSjr({ files: { 'project/sounds/gros.webm': Buffer.alloc(120 * 1024 * 1024) } });
+  expect(bomb.length).toBeLessThan(1024 * 1024);
+  const dialog = page.waitForEvent('dialog', { timeout: 20000 });
+  await importSjr(page, bomb);
+  await (await dialog).dismiss();
+  await expect(projectThumbs(page)).toHaveCount(0);
+  expect(await dbQuery(page, 'select count(*) n from projectfiles where md5 like \'gros%\'')).toEqual([{ n: 0 }]);
+});
+
+test('un .sjr amb un dibuix que no és SVG es rebutja sencer', async ({ page }) => {
+  await watch(page);
+  await openHome(page);
+  const dialog = page.waitForEvent('dialog');
+  await importSjr(page, await buildSjr({ files: { [`project/characters/${CHARACTER}`]: '<html/>' } }));
+  await (await dialog).dismiss();
+  await page.reload();
+  await expect(page.locator('#newproject')).toBeVisible();
+  await expect(projectThumbs(page)).toHaveCount(0);
+});
+
+test('els noms i les rutes estranyes es tracten com a text', async ({ page }) => {
+  const w = await watch(page);
+  const HTML = '<img src=x onerror="top.__pwned=8">\'); drop table projects;--';
+  await openHome(page);
+  await importSjr(page, await buildSjr({
+    edit: (d) => {
+      d.name = HTML;
+      const p = d.json['page 1'];
+      p['Junior 1'].name = HTML;
+      p['Text 1'].str = HTML;
+      // la pàgina també té nom
+      d.json.pages = [HTML];
+      d.json.currentPage = HTML;
+      d.json[HTML] = p;
+      delete d.json['page 1'];
+    },
+    files: { '../../../characters/../../fora.svg': 'x', '/etc/passwd': 'x' }
+  }));
+  await expect(projectThumbs(page)).toHaveCount(1);
+  await expect(projectThumbs(page).first().locator('h4')).toHaveText(HTML);
+  await projectThumbs(page).first().click();
+  await waitEditor(page);
+  await expect(page.locator('.spritethumb.on .sname')).toHaveText(HTML);
+  await page.click('#projectinfo');
+  await page.waitForTimeout(500);
+  expect(await pwned(page)).toBeUndefined();
+  expect(w.errors).toEqual([]);
+  expect(await dbQuery(page, 'select md5 from projectfiles where md5 like \'%fora%\' or md5 like \'%passwd%\'')).toEqual([]);
 });
 
 test('el filtre d\'SVG no canvia cap dibuix de la biblioteca', async ({ page }) => {
