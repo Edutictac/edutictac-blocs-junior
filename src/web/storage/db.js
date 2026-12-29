@@ -137,20 +137,29 @@ export function removeProjectFile(name) {
 }
 
 export function cleanProjectFiles(fileType) {
-  let ext = fileType;
-  if (ext === 'wav') ext = 'webm';
-  const candidates = rows({ stmt: 'select MD5 from PROJECTFILES where MD5 LIKE ?', values: [`%.${ext}`] });
+  // les gravacions fetes ací són .webm; les importades de l'app original, .wav
+  const exts = fileType === 'wav' ? ['webm', 'wav'] : [fileType];
+  const candidates = exts.flatMap((ext) =>
+    rows({ stmt: 'select MD5 from PROJECTFILES where MD5 LIKE ?', values: [`%.${ext}`] }));
+  let removed = false;
   candidates.forEach((row) => {
     const name = row.MD5;
     if (!name) return;
-    const inProjects = rows({ stmt: 'select ID from PROJECTS where json like ?', values: [`%${name}%`] });
+    // un projecte esborrat ja no conserva la seua veu
+    const inProjects = rows({
+      stmt: "select ID from PROJECTS where json like ? and (deleted is null or deleted != 'YES')",
+      values: [`%${name}%`]
+    });
     if (inProjects.length > 0) return;
     const inShapes = rows({ stmt: 'select MD5 from USERSHAPES where MD5 = ?', values: [name] });
     if (inShapes.length > 0) return;
     const inBkgs = rows({ stmt: 'select MD5 from USERBKGS where MD5 = ?', values: [name] });
     if (inBkgs.length > 0) return;
     removeProjectFile(name);
+    removed = true;
   });
+  // SQLite deixa els bytes esborrats dins del fitxer fins que es compacta
+  if (removed) db.exec('VACUUM');
 }
 
 export function exportDatabase() {

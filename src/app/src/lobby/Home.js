@@ -187,7 +187,10 @@ export default class Home {
                     iOS.remove(Home.actionTarget.thumb, iOS.trace);
                 }
             });
-            iOS.setfield(iOS.database, Home.actionTarget.id, 'deleted', 'YES', Home.removeProjThumb);
+            iOS.setfield(iOS.database, Home.actionTarget.id, 'deleted', 'YES', function () {
+                // junior: la veu gravada s'esborra amb el projecte, si cap altre l'usa
+                iOS.cleanassets('wav', Home.removeProjThumb);
+            });
             break;
         default:
             if (Home.actionTarget && (Home.actionTarget.childElementCount > 2)) {

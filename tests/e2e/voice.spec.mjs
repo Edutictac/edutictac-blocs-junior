@@ -49,6 +49,17 @@ const canPlay = (page, sound) => page.evaluate((name) => new Promise((resolve) =
   a.play().catch(() => resolve('error'));
 }), sound);
 
+// mantindre polsat mostra la creu d'esborrar
+async function deleteFirst (page) {
+  const thumb = projectThumbs(page).first();
+  const box = await thumb.boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(800);
+  await page.mouse.up();
+  await thumb.locator('.closex').click();
+}
+
 async function projectWithVoice (page) {
   await newProjectAtSounds(page);
   await press(page, '#id_record');
@@ -145,4 +156,35 @@ test('les veus guardades per versions anteriors es recuperen', async ({ page }) 
   await projectThumbs(page).first().click();
   await waitEditor(page);
   expect(await canPlay(page, voice.MD5)).toBe('sona');
+});
+
+test('esborrar un projecte esborra la seua veu, també dels bytes guardats', async ({ page }) => {
+  await watch(page);
+  const voice = await projectWithVoice(page);
+  await deleteFirst(page);
+  await expect(projectThumbs(page)).toHaveCount(0);
+  expect(await voices(page)).toEqual([]);
+  await page.waitForTimeout(1000);
+  const found = await page.evaluate((needle) => new Promise((resolve) => {
+    const open = indexedDB.open('blocsjunior');
+    open.onsuccess = () => {
+      const get = open.result.transaction('app').objectStore('app').get('db');
+      get.onsuccess = () => resolve(new TextDecoder('latin1').decode(get.result).includes(needle));
+    };
+  }), voice.CONTENTS.slice(-300, -100));
+  expect(found).toBe(false);
+});
+
+test('esborrar un projecte no toca la veu que usa un altre', async ({ page }) => {
+  await watch(page);
+  const voice = await projectWithVoice(page);
+  await page.evaluate(() => window.tablet.database_stmt(JSON.stringify({
+    stmt: 'insert into projects (name, json, deleted, version, thumbnail) select \'Còpia\', json, deleted, version, thumbnail from projects', values: []
+  })));
+  await page.waitForTimeout(1000);
+  await page.reload();
+  await expect(projectThumbs(page)).toHaveCount(2);
+  await deleteFirst(page);
+  await expect(projectThumbs(page)).toHaveCount(1);
+  expect(await voices(page)).toEqual([voice]);
 });
