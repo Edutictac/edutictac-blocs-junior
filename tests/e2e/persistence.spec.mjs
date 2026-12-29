@@ -199,3 +199,10 @@ test('en deixar de tocar, el projecte es guarda sol', async ({ page }) => {
   await addBlock(page);
   await expect.poll(async () => (await dbQuery(page, 'select json from projects'))[0].JSON, { timeout: 8000 }).toContain('page 1');
 });
+
+test('obrir un projecte que ja no existix torna al lobby', async ({ page }) => {
+  await watch(page);
+  await page.goto('editor.html?pmd5=999&mode=edit');
+  await page.waitForURL(/home\.html/);
+  await expect(page.locator('#newproject')).toBeVisible();
+});

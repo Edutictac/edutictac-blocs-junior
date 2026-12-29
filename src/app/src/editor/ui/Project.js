@@ -88,7 +88,12 @@ export default class Project {
 
     static dataRecieved (str) {
         ScratchJr.log('got project metadata', ScratchJr.getTime(), 'sec');
-        var data = JSON.parse(str)[0];
+        var data = (JSON.parse(str) || [])[0];
+        if (!data) {
+            // junior: el projecte ja no existix; un editor buit no guardaria res
+            iOS.gotoPage('home.html');
+            return;
+        }
         metadata = IO.parseProjectData(data);
         mediaCount = -1;
         if (metadata.json) {
