@@ -86,6 +86,9 @@ export default class IO {
         } // get url contents
 
         function gotit (str) {
+            if (!str) { // junior: una miniatura que no es troba no ha de deixar la llista a mitges
+                return;
+            }
             var base64 = IO.getImageDataURL(md5, btoa(str));
             if (str.indexOf('xlink:href') < 0) {
                 fcn(md5); // does not have embedded images

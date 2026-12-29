@@ -14,7 +14,7 @@ import Vector from '../../geom/Vector';
 import {parseSVG} from '../../utils/SafeSVG';
 import {newHTML, newDiv, gn,
     setCanvasSizeScaledToWindowDocumentHeight,
-    DEGTOR, getIdFor, setProps, isTablet} from '../../utils/lib';
+    DEGTOR, getIdFor, setProps, isTablet, isLocalUrl} from '../../utils/lib';
 
 export default class Page {
     constructor (id, data, fcn) {
@@ -130,7 +130,7 @@ export default class Page {
         var md5 = (MediaLib.keys[name]) ? MediaLib.path + name : name;
 
         if (md5.substr(md5.length - 3) == 'png') {
-            this.setBackgroundImage(url, fcn);
+            this.setBackgroundImage(isLocalUrl(url) ? url : '', fcn);
             this.svg = null;
             return;
         }

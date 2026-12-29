@@ -22,6 +22,7 @@
 // - media: taula PROJECTFILES de la mateixa base de dades
 // - recursos de text: XHR sincron (com feia el port d'escriptori)
 import md5 from 'blueimp-md5';
+import { isLocalUrl } from '../app/src/utils/lib.js';
 import {
   stmt as dbStmt,
   query as dbQuery,
@@ -35,6 +36,7 @@ import {
 } from './storage/db.js';
 
 function syncGetText(url) {
+  if (!isLocalUrl(url)) return null;
   try {
     const request = new XMLHttpRequest();
     request.open('GET', url, false);
@@ -59,7 +61,7 @@ function librarySoundCandidates(name) {
     candidates.push(`sounds/${name}`);
     candidates.push(`samples/${name}`);
   }
-  return candidates;
+  return candidates.filter(isLocalUrl);
 }
 
 function audioMimeFor(name) {

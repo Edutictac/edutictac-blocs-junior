@@ -57,6 +57,52 @@ test('un SVG amb comentaris i espais no penja l\'editor', async ({ page }) => {
   expect(w.errors).toEqual([]);
 });
 
+test('un dibuix importat amb una imatge de fora no fa cap petició', async ({ page }) => {
+  const w = await watch(page);
+  await openHome(page);
+  await importSjr(page, await buildSjr({
+    files: {
+      [`project/characters/${CHARACTER}`]: svg(BALL +
+        '<image width="9" height="9" xlink:href="https://tercer.invalid/pixel.png"/>' +
+        '<rect width="9" height="9" style="fill:url(https://tercer.invalid/a.svg#b)" filter="url(\'https://tercer.invalid/c.svg#d\')"/>')
+    }
+  }));
+  await expect(projectThumbs(page)).toHaveCount(1);
+  await projectThumbs(page).first().click();
+  await waitEditor(page);
+  await page.locator('.spritethumb.on .brush').dispatchEvent('mousedown');
+  await expect(page.locator('#layer1 rect').first()).toBeAttached();
+  await page.waitForTimeout(500);
+  expect(w.external).toEqual([]);
+});
+
+test('un projecte ja guardat amb referències de fora no fa peticions ni trenca la llista', async ({ page }) => {
+  const w = await watch(page);
+  await openHome(page);
+  await importSjr(page, await buildSjr());
+  await expect(projectThumbs(page)).toHaveCount(1);
+  await page.evaluate(() => {
+    const run = (stmt) => window.tablet.database_stmt(JSON.stringify({ stmt, values: [] }));
+    run('update projects set thumbnail = replace(thumbnail, \'1_\', \'https://tercer.invalid/1_\')');
+    run('update projects set json = replace(replace(replace(json, \'"pop.mp3"\', \'"//tercer.invalid/so.mp3"\'), ' +
+      '\'Cactus.svg\', \'https://tercer.invalid/c.svg\'), \'Desert.svg\', \'https://tercer.invalid/fons.png\')');
+  });
+  await page.waitForTimeout(1000);
+  await page.reload();
+  await expect(projectThumbs(page)).toHaveCount(1);
+  await projectThumbs(page).first().click();
+  await page.waitForURL(/editor\.html/);
+  await page.waitForTimeout(2500);
+  expect(w.external).toEqual([]);
+});
+
+test('una adreça amb pmd5 alié no carrega res de fora', async ({ page }) => {
+  const w = await watch(page);
+  await page.goto('editor.html?pmd5=https://tercer.invalid/projecte.txt&mode=edit');
+  await page.waitForTimeout(2500);
+  expect(w.external).toEqual([]);
+});
+
 test('una adreça amb SQL en pmd5 no sobreescriu els projectes', async ({ page }) => {
   await watch(page);
   await openHome(page);

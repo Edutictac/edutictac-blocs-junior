@@ -538,6 +538,16 @@ export function newTextInput (p, type, str, mstyle) {
     return input;
 }
 
+// junior: els projectes importats i l'adreça porten referències a recursos; mai s'han de demanar
+// a un altre servidor.
+export function isLocalUrl (url) {
+    try {
+        return new URL(url, window.location.href).origin == window.location.origin;
+    } catch (e) {
+        return false;
+    }
+}
+
 export function getUrlVars () {
     if (window.location.href.indexOf('?') < 0) {
         return [];
