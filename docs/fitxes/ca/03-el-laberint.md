@@ -17,7 +17,7 @@ plantilla: samples/JuniorMaze.txt
 Planificar un **camí amb diverses direccions** (amunt, avant, avall) per esquivar
 obstacles, i corregir-lo quan Junior toca un cactus.
 
-L'alumnat descobreix que:
+L'alumnat descobrix que:
 
 - per arribar a un lloc sovint cal combinar moviments en direccions diferents;
 - abans de programar convé pensar el camí;
@@ -34,7 +34,7 @@ L'alumnat descobreix que:
 
 ## Blocs que apareixen
 
-| Bloc | Categoria | Per a què serveix |
+| Bloc | Categoria | Per a què servix |
 |---|---|---|
 | Comença en prémer la bandera verda | Inici (groc) | Comença el programa quan es prem la bandera de dalt |
 | Mou-te a la dreta | Moviment (blau) | Mou el personatge cap a la dreta |
@@ -75,8 +75,8 @@ l'estrella reaccione.
 - **Baixar massa tard.** Si Junior continua dalt, xoca amb el segon cactus.
 - **Confondre amunt i avall.** Les fletxes indiquen la direcció; feu el moviment amb la mà
   abans de triar el bloc.
-- **Provar sense reiniciar.** La bandera no torna Junior al seu lloc: cal prémer
-  **Reinicia** (la fletxa corba) abans de cada prova.
+- **Provar tocant els blocs.** Així Junior continua des d'on està i el camí no quadra. La
+  bandera sí que el torna al seu lloc abans de cada prova.
 
 ## Ampliació
 
@@ -93,7 +93,7 @@ l'estrella reaccione.
 | Planifica el camí abans de programar | | | |
 | Combina moviments en diferents direccions | | | |
 | Troba l'error quan un cactus diu «Ai!» | | | |
-| Corregeix el programa fins arribar a l'estrella | | | |
+| Corregix el programa fins arribar a l'estrella | | | |
 
 ## Pensament computacional
 

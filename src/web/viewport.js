@@ -4,6 +4,7 @@
 // 1) mostra un avis "Gira el dispositiu" quan la finestra es vertical;
 // 2) quan la finestra canvia prou de mida (gir, redimensionat), desa el projecte i recarrega.
 import ScratchJr from '../app/src/editor/ScratchJr.js';
+import { currentLang } from './lang.js';
 
 const DESIGN_W = 1024;
 const DESIGN_H = 768;
@@ -12,7 +13,8 @@ const DEBOUNCE_MS = 500;
 
 const TEXTS = {
   ca: { title: 'Gira el dispositiu', body: 'Blocs Junior funciona en horitzontal. Si estàs en un ordinador, fes la finestra més ampla.' },
-  es: { title: 'Gira el dispositivo', body: 'Blocs Junior funciona en horizontal. Si estás en un ordenador, haz la ventana más ancha.' }
+  es: { title: 'Gira el dispositivo', body: 'Blocs Junior funciona en horizontal. Si estás en un ordenador, haz la ventana más ancha.' },
+  en: { title: 'Turn the device', body: 'Blocs Junior works in landscape. On a computer, make the window wider.' }
 };
 
 function scaleFor (w, h) {
@@ -21,12 +23,6 @@ function scaleFor (w, h) {
 
 function isPortrait () {
   return window.innerHeight > window.innerWidth;
-}
-
-function currentLang () {
-  const m = /(?:^|;\s*)localization=([^;]*)/.exec(document.cookie);
-  const loc = m ? decodeURIComponent(m[1]) : (navigator.language || 'ca');
-  return loc.toLowerCase().startsWith('es') ? 'es' : 'ca';
 }
 
 function buildOverlay () {

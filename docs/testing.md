@@ -1,6 +1,6 @@
 # Proves — EduTicTac Blocs Junior
 
-Data: 2026-09-26
+Data: 2026-12-26
 Fase 2. Complement de [`compatibility.md`](compatibility.md).
 
 ## 1. Objectius de les proves
@@ -68,7 +68,7 @@ obertura, importació i exportació. Les marcades estan automatitzades (§4).
 
 ### 3.3 Guardat (autoguardat i persistència)
 - [x] Recarregar la pàgina conserva el projecte (IndexedDB).
-- [ ] Tancar/obrir la pestanya i comprovar la restauració des d'IndexedDB.
+- [x] Amagar la pàgina guarda el projecte i una pestanya nova el recupera d'IndexedDB.
 
 ### 3.4 Obertura
 - [x] Obrir un projecte existent des del lobby.
@@ -99,6 +99,10 @@ tests/
     project.spec.mjs        crear, guardar, recarregar i obrir
     sjr.spec.mjs            exportar/importar .sjr, errors d'importació
     fitxes.spec.mjs         fitxes docents → plantilla a l'editor
+    touch.spec.mjs          gestos amb dits simulats (només Chromium)
+    recording.spec.mjs      gravació de veu amb micròfon simulat (només Chromium)
+    sound.spec.mjs          sons bloquejats i sons parats
+    child.spec.mjs          guardar en amagar la pàgina, pintor, idioma, ajuda i teclat
   fixtures/
     custom-character.sjr    projecte amb un personatge dibuixat
 playwright.config.mjs
@@ -123,6 +127,7 @@ npm test                   # unit + build + e2e
 
 ## 6. Checklist manual de tàctil i àudio
 
+Les proves simulen els dits i el micròfon, però no substituïxen un dispositiu.
 Vegeu també [`compatibility.md`](compatibility.md) §4–§6. Cal provar en tauleta real:
 
 - [ ] Drag & drop de blocs amb el dit.
@@ -140,7 +145,8 @@ Vegeu també [`compatibility.md`](compatibility.md) §4–§6. Cal provar en tau
 ## 7. Accessibilitat (opcional 0.1)
 
 - [ ] Contrast suficient als elements principals.
-- [ ] Focus visible per a navegació amb teclat.
+- [x] Focus visible, nom i ús amb teclat dels botons (`src/web/accessibility.js`).
+- [ ] Arrossegar blocs amb teclat (no es pot).
 - [ ] Prova amb `axe` (Playwright + `@axe-core/playwright`) sense errors crítics.
 - [ ] Textos llegibles amb la font lliure que substituïsca Verdana.
 
@@ -161,4 +167,4 @@ Vegeu §5. `npm run lint` encara no està disponible (cal migrar la configuraci�
 - Zero peticions externes a l'inici.
 - Export/import `.sjr` amb round-trip correcte (automatitzat: `sjr.spec.mjs`).
 
-<!-- updated: 2026-09-26 -->
+<!-- updated: 2026-12-26 -->

@@ -34,7 +34,9 @@ export default class Samples {
         e.preventDefault();
         e.stopPropagation();
         ScratchAudio.sndFX('tap.wav');
-        window.location.href = 'gettingstarted.html?place=help';
+        // junior: el boto de reproduir obri l'exemple «Introduccio rapida» (ja no hi ha video)
+        window.location.href = 'editor.html?pmd5=samples/QuickIntro.txt&mode='
+            + ((window.Settings.useStoryStarters) ? 'storyStarter' : 'look');
     }
 
     ////////////////////////////

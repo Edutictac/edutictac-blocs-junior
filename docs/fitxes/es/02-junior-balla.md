@@ -70,8 +70,8 @@ programa es más corto y fácil de leer.
   bloque vacío. El salto y el giro tienen que verse *dentro* del bloque naranja.
 - **Número de vueltas equivocado.** Con `repetir 3` Junior acaba mirando hacia un lado.
   Probad y contad los giros en voz alta.
-- **Junior acaba girado.** La bandera no lo devuelve a la posición inicial: hay que pulsar
-  **Reiniciar** (la flecha curva) antes de volver a probar.
+- **Junior acaba girado.** La bandera lo devuelve a la posición inicial; si el programa se
+  ha ejecutado tocando los bloques, pulsamos **Reiniciar** (la flecha curva).
 - **Cambiar el número del giro en lugar del Repetir.** Los dos tienen número; hablad de qué
   número dice «cuánto» y cuál dice «cuántas veces».
 

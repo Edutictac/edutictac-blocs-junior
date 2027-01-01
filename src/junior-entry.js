@@ -7,6 +7,7 @@ import './web/tabletInterface.js';
 import './app/appEntry.js';
 import brand from './web/brand/brand.js';
 import { installTouchShim } from './web/touchShim.js';
+import { installAccessibility } from './web/accessibility.js';
 import { installViewportGuard } from './web/viewport.js';
 import { installAutosave } from './web/autosave.js';
 
@@ -16,6 +17,7 @@ if (pageMeta) window.scratchJrPage = pageMeta.content;
 
 installTouchShim();
 installAutosave();
+installAccessibility();
 // En mode diagnosi no tapem la pantalla amb l'avis de girar.
 if (!debugMode) installViewportGuard();
 

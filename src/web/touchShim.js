@@ -13,10 +13,19 @@
 //     l'scroll natiu funcione; nomes si es un toc net es sintetitza un tap
 //     complet (mousedown/mouseup/click) al final.
 //
-// Els gestos de dos dits es deixen passar perque la logica de pinch de
-// Events.js els maneja directament.
+// Nomes es segueix un dit cada vegada. Les criatures recolzen la palma o l'altra ma
+// en la pantalla, aixi que un dit quiet no bloqueja els altres:
+//  - si el dit seguit ja arrossega, els dits nous s'ignoren;
+//  - si encara no s'ha mogut, mana el dit nou (o el primer que comence a moure's).
+
+import Events from '../app/src/utils/Events.js';
+
+const MOVE_PX = 10; // marge perque un toc tremolos continue sent un toc
+const HOLD_MS = 250; // en una llista amb scroll, temps per a considerar-ho "mantindre premut"
 
 function hasMouseHandler(el) {
+  // el full de l'editor de pintura escolta en window (Paint.detectGesture)
+  if (el.closest && el.closest('#workspacebkg')) return true;
   let node = el;
   let depth = 0;
   while (node && node !== document && depth < 12) {
@@ -82,60 +91,128 @@ export function installTouchShim() {
   // Nomes intercepta events tactils: en portatils amb pantalla tactil el ratoli continua igual.
   if (!forced && !hasTouch()) return false;
 
+  // dits sobre elements interactius: id -> { target, mode, inici, ultim punt, moved, pressed }
+  const fingers = new Map();
   let active = null;
 
-  document.addEventListener('touchstart', (e) => {
-    if (e.touches.length !== 1) return;
-    const target = e.target;
-    if (!target || isTextInput(target) || !hasMouseHandler(target)) return;
-    const touch = e.touches[0];
-    active = {
-      target,
-      mode: hasScrollableAncestor(target) ? 'scroll' : 'drag',
-      startX: touch.clientX,
-      startY: touch.clientY,
-      moved: false
-    };
-    if (active.mode === 'drag') {
-      e.preventDefault();
-      dispatchMouse(target, 'mousedown', touch);
+  function press(f) {
+    f.pressed = true;
+    dispatchMouse(f.target, 'mousedown', f.start);
+  }
+
+  function activate(f) {
+    active = f;
+    if (f.mode === 'drag') press(f);
+    else f.holdTimer = setTimeout(() => press(f), HOLD_MS);
+  }
+
+  // Deixa anar el dit actiu sense que compte com a toc.
+  function abandon() {
+    const f = active;
+    active = null;
+    if (!f) return;
+    clearTimeout(f.holdTimer);
+    if (!f.pressed) return;
+    // en l'editor de pintura el mouseup tanca la forma a mitges; en la resta, seria un toc
+    if (!f.target.closest('#paintframe')) {
+      Events.cancelAll();
+      Events.clearDragAndDrop();
     }
+    dispatchMouse(document, 'mouseup', f.last);
+  }
+
+  function prevent(e) {
+    if (e.cancelable) e.preventDefault();
+  }
+
+  document.addEventListener('touchstart', (e) => {
+    // el navegador pot perdre un touchend: oblida els dits que ja no hi son
+    const present = new Set(Array.from(e.touches, (t) => t.identifier));
+    fingers.forEach((f, id) => { if (!present.has(id)) fingers.delete(id); });
+    if (active && !present.has(active.id)) abandon();
+
+    Array.from(e.changedTouches).forEach((touch) => {
+      const target = touch.target;
+      if (!target || isTextInput(target) || !hasMouseHandler(target)) return;
+      const f = {
+        id: touch.identifier,
+        target,
+        mode: hasScrollableAncestor(target) ? 'scroll' : 'drag',
+        start: touch,
+        last: touch,
+        moved: false,
+        pressed: false
+      };
+      fingers.set(f.id, f);
+      if (f.mode === 'drag') prevent(e);
+      if (active && active.moved) return;
+      abandon();
+      activate(f);
+    });
   }, { capture: true, passive: false });
 
   document.addEventListener('touchmove', (e) => {
-    if (!active || e.touches.length !== 1) return;
-    const touch = e.touches[0];
-    const dx = touch.clientX - active.startX;
-    const dy = touch.clientY - active.startY;
-    if (Math.sqrt((dx * dx) + (dy * dy)) > 10) active.moved = true;
-    if (active.mode === 'drag') {
-      e.preventDefault();
-      dispatchMouse(document, 'mousemove', touch);
-    }
-    // mode scroll: deixem passar l'scroll natiu
+    Array.from(e.changedTouches).forEach((touch) => {
+      const f = fingers.get(touch.identifier);
+      if (!f) return;
+      f.last = touch;
+      const moving = Math.hypot(touch.clientX - f.start.clientX, touch.clientY - f.start.clientY) > MOVE_PX;
+      if (moving && !f.moved) {
+        f.moved = true;
+        if (f !== active && !(active && active.moved)) {
+          abandon();
+          activate(f);
+        }
+        clearTimeout(f.holdTimer);
+      }
+      if (f.mode === 'drag') prevent(e);
+      // mode scroll sense premer: deixem passar l'scroll natiu
+      if (f === active && f.pressed) {
+        dispatchMouse(f.target.isConnected ? f.target : document, 'mousemove', touch);
+      }
+    });
   }, { capture: true, passive: false });
 
-  function endGesture(e) {
-    if (!active) return;
-    const state = active;
-    active = null;
-    const touch = e.changedTouches[0];
-    if (!touch) return;
-    if (state.mode === 'drag') {
-      e.preventDefault();
-      dispatchMouse(document, 'mousemove', touch);
-      dispatchMouse(state.target, 'mouseup', touch);
-      if (!state.moved) dispatchMouse(state.target, 'click', touch);
-    } else if (!state.moved) {
-      // toc net: sintetitzem un tap complet
-      dispatchMouse(state.target, 'mousedown', touch);
-      dispatchMouse(state.target, 'mouseup', touch);
-      dispatchMouse(state.target, 'click', touch);
-    }
-  }
+  document.addEventListener('touchend', (e) => {
+    Array.from(e.changedTouches).forEach((touch) => {
+      const f = fingers.get(touch.identifier);
+      if (!f) return;
+      fingers.delete(touch.identifier);
+      // sense aixo el navegador afig el seu propi clic i cada toc compta dos vegades
+      if (f.mode === 'drag' || !f.moved) prevent(e);
+      if (f !== active) return;
+      active = null;
+      clearTimeout(f.holdTimer);
+      if (f.mode === 'scroll' && f.moved && !f.pressed) return;
+      if (!f.pressed) press(f);
+      const where = () => (f.target.isConnected ? f.target : document);
+      if (f.moved) dispatchMouse(where(), 'mousemove', touch);
+      dispatchMouse(where(), 'mouseup', touch);
+      if (!f.moved && f.target.isConnected) dispatchMouse(f.target, 'click', touch);
+    });
+  }, { capture: true, passive: false });
 
-  document.addEventListener('touchend', endGesture, { capture: true, passive: false });
-  document.addEventListener('touchcancel', endGesture, { capture: true, passive: false });
+  // El sistema interromp el gest (scroll natiu, notificacio, gest de l'iPad): mai es un toc.
+  document.addEventListener('touchcancel', (e) => {
+    Array.from(e.changedTouches).forEach((touch) => {
+      const f = fingers.get(touch.identifier);
+      if (!f) return;
+      fingers.delete(touch.identifier);
+      if (f !== active) return;
+      // un arrossegament es deixa caure on estava; en una llista, el gest s'ha convertit en scroll
+      if (f.mode === 'drag' && f.moved && f.pressed) {
+        active = null;
+        dispatchMouse(f.target.isConnected ? f.target : document, 'mouseup', f.last);
+      } else {
+        abandon();
+      }
+    });
+  }, { capture: true, passive: false });
+
+  // Mantindre premut es una accio de l'aplicacio (esborrar): sense menu del navegador.
+  document.addEventListener('contextmenu', (e) => {
+    if (fingers.size && !isTextInput(e.target)) e.preventDefault();
+  }, true);
 
   window.__touchShimInstalled = true;
   return true;

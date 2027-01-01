@@ -64,9 +64,14 @@ function librarySoundCandidates(name) {
   return candidates.filter(isLocalUrl);
 }
 
-function audioMimeFor(name, base64) {
-  // junior: Safari grava en MP4 encara que el fitxer es diga .webm ("....ftyp" en base64)
-  if (/^AAAA.[GWm2]Z0eX/.test(base64)) return 'audio/mp4';
+// junior: les gravacions sempre es diuen .webm, pero Safari grava mp4: mana el contingut.
+function audioMimeFor(name, b64) {
+  const head = String(b64 || '').slice(0, 16);
+  if (head.startsWith('GkXf')) return 'audio/webm';
+  if (head.startsWith('T2dn')) return 'audio/ogg';
+  if (head.startsWith('UklG')) return 'audio/wav';
+  // «ftyp» comenca en el byte 4: en base64 queda desplaçat i es llig «?Z0eX»
+  if (head.indexOf('Z0eX') === 6) return 'audio/mp4';
   const ext = String(name).split('.').pop().toLowerCase();
   switch (ext) {
     case 'mp3': return 'audio/mp3';
@@ -388,6 +393,11 @@ class ElectronDesktopInterface {
             // Automatic playback failed.
             // Show a UI element to let the user manually start playback.
             debugLog(error);
+            // junior: si el navegador bloqueja el so o no el pot carregar, el programa
+            // continua. AbortError nomes vol dir que s'ha parat o tornat a comencar.
+            if (!error || error.name !== "AbortError") {
+              iOS.soundDone(name); // eslint-disable-line no-undef
+            }
           });
       }
     } catch (e) {
@@ -402,6 +412,7 @@ class ElectronDesktopInterface {
 
     if (audioElement) {
       audioElement.pause();
+      audioElement.currentTime = 0; // junior: la vegada seguent sona des del principi
     }
   }
 
@@ -421,43 +432,31 @@ class ElectronDesktopInterface {
   }
 
   /** called when the tickmark is chosen in the record dialog*/
-  recordsound_recordclose(keep) {
+  // junior: MediaRecorder entrega el so de manera asincrona. Torna una promesa amb
+  // 'ok' quan el so ja es a la base de dades, o 'error' si no hi ha res gravat.
+  async recordsound_recordclose(keep) {
+    const capture = this.getAudioCaptureElement();
+    const blob = await capture.stopRecord();
+    if (keep !== "YES") return "ok";
+    if (!blob || !blob.size) return "error";
     try {
-      let electronDesktopInterface = this;
-
-      let audioCaptureElement = this.getAudioCaptureElement();
-      audioCaptureElement.stopRecord();
-
-      if (keep === "YES") {
-        let filename = audioCaptureElement.getId();
-        audioCaptureElement.whenRecorded().then(function () {
-          let blob = audioCaptureElement.captureRecordingAsBlob();
-          if (!blob) return;
-          let fileReader = new FileReader();
-          fileReader.onload = function () {
-            // saving new sound...  will save as a webm file.
-            // junior: com la resta de fitxers, només el base64, sense la capçalera data:
-            electronDesktopInterface.io_setmedianame(
-              fileReader.result.split(",")[1],
-              filename,
-              "webm"
-            );
-            electronDesktopInterface.loadSoundFromDataURI(
-              filename + ".webm",
-              fileReader.result
-            );
-          };
-          fileReader.readAsDataURL(blob);
-        });
-      }
+      const dataUri = await readAsDataUri(blob);
+      const b64 = dataUri.slice(dataUri.indexOf(",") + 1);
+      const name = `${capture.getId()}.webm`;
+      // nomes base64, com la resta de fitxers (tambe per a exportar el .sjr)
+      this.io_setmedianame(b64, capture.getId(), "webm");
+      this.loadSoundFromDataURI(name, `data:${audioMimeFor(name, b64)};base64,${b64}`);
+      return "ok";
     } catch (e) {
       debugLog("Error saving sound", e);
+      return "error";
     }
   }
 
+  // junior: promesa amb la durada en segons (la interficie la necessita per al boto)
   recordsound_startplay() {
-    if (DEBUG_AUDIO) debugLog("recordsound_recordstart");
-    this.getAudioCaptureElement().startPlay();
+    if (DEBUG_AUDIO) debugLog("recordsound_startplay");
+    return this.getAudioCaptureElement().startPlay();
   }
   recordsound_stopplay() {
     if (DEBUG_AUDIO) debugLog("recordsound_stopplay");
@@ -589,6 +588,15 @@ class ElectronDesktopInterface {
 
 // let audioCaptureElement, videoCaptureElement;
 
+function readAsDataUri(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+}
+
 class AudioCapture {
   constructor() {
     this.audioCtx = new (window.AudioContext || webkitAudioContext)(); // eslint-disable-line no-undef
@@ -611,51 +619,45 @@ class AudioCapture {
     }
     return this.id;
   }
+  // junior: cada gravacio es una sessio amb una promesa (done) que es resol amb el so
+  // complet, o amb null si no s'ha arribat a gravar res.
   startRecord(constraints) {
-    this.savedBlob = null;
-    this.chunks = null;
-    this.recorded = null;
-    // junior: el permís pot arribar quan ja s'ha tancat el diàleg (vegeu beginStartRecord)
-    this.wantsMic = true;
+    this.stopRecord();
+    const session = { chunks: [], recorder: null, stopped: false, seconds: 0 };
+    session.done = new Promise((resolve) => { session.resolve = resolve; });
+    this.session = session;
+    this.failed = false;
 
-    constraints = constraints || { audio: true };
-    if (navigator.mediaDevices.getUserMedia) {
-      navigator.mediaDevices
-        .getUserMedia(constraints)
-        .then(this.beginStartRecord.bind(this), this.onError.bind(this));
-    }
+    navigator.mediaDevices
+      .getUserMedia(constraints || { audio: true })
+      .then((stream) => this.beginStartRecord(stream, session))
+      .catch((e) => {
+        this.failed = true;
+        session.resolve(null);
+        this.onError(e);
+      });
     return this.getId(/*isNewRecording*/ true) + ".webm";
   }
 
-  beginStartRecord(stream) {
-    if (!this.wantsMic || !this.isRecordingPermitted) {
+  beginStartRecord(stream, session) {
+    if (session.stopped || !this.isRecordingPermitted) {
+      // s'ha tancat el dialeg abans que l'adult acceptara el permis
       stream.getTracks().forEach((track) => track.stop());
+      session.resolve(null);
       return;
     }
-    this.releaseMic();
-    this.chunks = null;
     this.currentStream = stream;
     const recorder = new MediaRecorder(stream);
-    this.mediaRecorder = recorder;
-    recorder.ondataavailable = this.onRecordData.bind(this);
-    // junior: les dades arriben després de stop(); qui les necessita ha d'esperar
-    this.recorded = new Promise((resolve) => {
-      recorder.onstop = resolve;
-    });
+    const startedAt = Date.now();
+    session.recorder = recorder;
+    recorder.ondataavailable = (e) => session.chunks.push(e.data);
+    recorder.onstop = () => {
+      session.seconds = (Date.now() - startedAt) / 1000;
+      // apaga el microfon: si no, el navegador continua indicant que s'esta gravant
+      stream.getTracks().forEach((track) => track.stop());
+      session.resolve(new Blob(session.chunks, { type: recorder.mimeType }));
+    };
     recorder.start();
-  }
-
-  /** junior: apaga el micròfon (sense això el navegador el manté obert) */
-  releaseMic() {
-    if (this.currentStream) {
-      this.currentStream.getTracks().forEach((track) => track.stop());
-      this.currentStream = null;
-    }
-  }
-
-  /** junior: s'acompleix quan la gravació parada ja té totes les dades */
-  whenRecorded() {
-    return Promise.resolve(this.recorded);
   }
 
   onError(e) {
@@ -665,40 +667,20 @@ class AudioCapture {
     }
   }
 
-  onRecordData(e) {
-    if (!this.chunks) {
-      this.chunks = [];
-    }
-    this.chunks.push(e.data);
-  }
-
-  captureRecordingAsBlob() {
-    if (this.savedBlob) return this.savedBlob;
-
-    try {
-      if (!this.chunks || this.chunks.length == 0) return null;
-
-      let blob = new Blob(this.chunks, { type: this.chunks[0].type });
-      this.chunks = [];
-
-      this.savedBlob = blob;
-      return this.savedBlob;
-    } catch (e) {
-      if (DEBUG_AUDIO) debugLog("ERROR saving audio.", e);
-      this.savedBlob = null;
-      return null;
-    }
-  }
+  /** para la gravacio; torna una promesa amb el Blob (o null) */
   stopRecord() {
-    this.wantsMic = false;
-    this.stopAudioMeter();
-
-    // junior: si el micròfon s'ha desconnectat, la gravació ja està parada
-    if (this.mediaRecorder && this.mediaRecorder.state != "inactive") {
-      this.mediaRecorder.stop();
+    const session = this.session;
+    if (!session) return Promise.resolve(null);
+    if (!session.stopped) {
+      session.stopped = true;
+      this.stopAudioMeter();
+      this.currentStream = null;
+      if (session.recorder && session.recorder.state !== "inactive") {
+        session.recorder.stop();
+      }
     }
-    this.mediaRecorder = null;
-    this.releaseMic();
+    // sense recorder encara s'espera el permis: no hi ha res a guardar
+    return session.recorder ? session.done : Promise.resolve(null);
   }
 
   stopPlay() {
@@ -707,23 +689,13 @@ class AudioCapture {
       this.audioPlaybackElement = null;
     }
   }
-  startPlay() {
-    // stop the recording
-    if (this.mediaRecorder) {
-      this.stopRecord();
-    }
-
-    this.whenRecorded().then(() => {
-      let blob = this.captureRecordingAsBlob();
-      if (!blob) return;
-      let fileReader = new FileReader();
-      fileReader.onload = function () {
-        this.audioPlaybackElement = new Audio(fileReader.result);
-        this.audioPlaybackElement.volume = 0.8; // don't oversaturate speakers;
-        this.tryPlayAudio(this.audioPlaybackElement);
-      }.bind(this);
-      fileReader.readAsDataURL(blob);
-    });
+  async startPlay() {
+    const blob = await this.stopRecord();
+    if (!blob) return 0;
+    this.audioPlaybackElement = new Audio(await readAsDataUri(blob));
+    this.audioPlaybackElement.volume = 0.8; // don't oversaturate speakers;
+    this.tryPlayAudio(this.audioPlaybackElement);
+    return this.session.seconds;
   }
   /** calls play on an HTML audio element, takes care of promise */
   tryPlayAudio(audioElement) {
@@ -739,6 +711,7 @@ class AudioCapture {
   getVolume() {
     // https://github.com/cwilso/volume-meter/blob/master/volume-meter.js
 
+    if (this.failed) return -1; // junior: sense permis o sense microfon
     if (this.isDisconnected) return 0;
 
     if (!this.audioProcessor && this.currentStream) {

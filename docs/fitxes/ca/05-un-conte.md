@@ -15,12 +15,12 @@ plantilla: samples/JuniorStory.txt
 ## Objectiu
 
 Crear una **història animada en diverses pàgines** i inventar-ne el final. Els personatges
-es coordinen amb **missatges** i el conte passa de pàgina amb **Vés a la pàgina**.
+es coordinen amb **missatges** i el conte passa de pàgina amb **Ves a la pàgina**.
 
-L'alumnat descobreix que:
+L'alumnat descobrix que:
 
 - un projecte pot tindre diverses pàgines, com un llibre;
-- el bloc **Vés a la pàgina** canvia d'escena, i en obrir-se una pàgina nova comencen els
+- el bloc **Ves a la pàgina** canvia d'escena, i en obrir-se una pàgina nova comencen els
   seus programes de bandera verda;
 - un personatge pot enviar un missatge i un altre pot començar quan el rep;
 - un conte té inici, nus i desenllaç.
@@ -37,15 +37,15 @@ L'alumnat descobreix que:
 
 ## Blocs que apareixen
 
-| Bloc | Categoria | Per a què serveix |
+| Bloc | Categoria | Per a què servix |
 |---|---|---|
 | Comença en prémer la bandera verda | Inici (groc) | Comença el programa; també quan s'obri la pàgina |
 | Envia missatge | Inici (groc) | Envia un missatge d'un color a tots els personatges |
-| Comença en rebre missatge | Inici (groc) | Comença quan arriba un missatge d'aquest color |
+| Comença en rebre missatge | Inici (groc) | Comença quan arriba un missatge d'este color |
 | Digues | Aparença (lila) | Mostra una bafarada amb el text escrit |
 | Mou-te a la dreta | Moviment (blau) | Mou el personatge cap a la dreta |
 | Salta | Moviment (blau) | El personatge bota |
-| Vés a la pàgina | Final (roig) | Passa a la pàgina triada |
+| Ves a la pàgina | Final (roig) | Passa a la pàgina triada |
 
 ## Desenvolupament
 
@@ -82,16 +82,16 @@ L'important és que el final continue la història i que els personatges parlen 
 - **Missatge d'un altre color.** L'emissor i el receptor han de tindre el mateix color.
 - **Programar en la pàgina equivocada.** Comproveu que la pàgina 3 està seleccionada abans
   d'afegir blocs.
-- **Per veure només el final**, toqueu la pàgina 3 i premeu la bandera: no cal veure tot el
+- **Per a veure només el final**, toqueu la pàgina 3 i premeu la bandera: no cal veure tot el
   conte cada vegada.
 
 ## Ampliació
 
-- Afegir una quarta pàgina amb un altre escenari i un **Vés a la pàgina** al final de la
+- Afegir una quarta pàgina amb un altre escenari i un **Ves a la pàgina** al final de la
   tercera.
 - Gravar la veu del grup contant el conte.
 - Afegir un personatge nou dibuixat amb l'editor de pintura.
-- Per a qui acaba abans: canviar el text de cada pàgina per fer un conte totalment nou.
+- Per a qui acaba abans: canviar el text de cada pàgina per a fer un conte totalment nou.
 
 ## Observació i avaluació
 
@@ -106,5 +106,5 @@ L'important és que el final continue la història i que els personatges parlen 
 
 - **Esdeveniments i missatges:** un personatge avisa un altre perquè actue.
 - **Paral·lelisme:** diversos personatges tenen programes alhora.
-- **Descomposició:** la història es divideix en pàgines i escenes.
+- **Descomposició:** la història es dividix en pàgines i escenes.
 - **Creativitat:** programar per contar alguna cosa pròpia.

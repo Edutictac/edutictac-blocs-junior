@@ -87,3 +87,58 @@ export async function importSjr (page, buffer) {
   await page.click('#importproject');
   await (await chooser).setFiles({ name: 'prova.sjr', mimeType: 'application/zip', buffer });
 }
+
+// Gestos tactils reals (nomes Chromium: usa el protocol de depuracio). Cada punt es [x, y, id].
+export async function touch (page) {
+  const cdp = await page.context().newCDPSession(page);
+  const send = (type, points) => cdp.send('Input.dispatchTouchEvent', {
+    type, touchPoints: points.map(([x, y, id = 0]) => ({ x, y, id })),
+  });
+  const down = (...points) => send('touchStart', points);
+  const move = (...points) => send('touchMove', points);
+  // sense punts, alça tots els dits; amb punts, nomes eixos
+  const up = (...points) => send('touchEnd', points);
+  const cancel = () => send('touchCancel', []);
+  // mou el dit de «from» a «to»; «others» son dits que es queden quiets a la pantalla
+  const slide = async (from, to, others = [], steps = 10) => {
+    for (let i = 1; i <= steps; i++) {
+      const at = (k) => from[k] + (to[k] - from[k]) * i / steps;
+      await move(...others, [at(0), at(1), from[2] || 0]);
+    }
+  };
+  const drag = async (from, to) => { await down(from); await slide(from, to); await up(); };
+  return { down, move, up, cancel, slide, drag };
+}
+
+export async function center (locator) {
+  const r = await locator.first().boundingBox();
+  return [r.x + r.width / 2, r.y + r.height / 2];
+}
+
+// Tipus dels blocs de l'area de programacio visible, en ordre de creacio.
+export const scriptBlocks = (page) => page.evaluate(() =>
+  [...document.querySelectorAll('[id$=_scripts] > div')]
+    .filter((e) => e.owner && e.owner.blocktype && !e.owner.isCaret).map((e) => e.owner.blocktype));
+
+export async function newProject (page) {
+  await openHome(page);
+  await page.click('#newproject');
+  await waitEditor(page);
+}
+
+// Afig projectes directament a la base de dades, per a provar un lobby ple.
+export async function seedProjects (page, n) {
+  await page.evaluate((count) => {
+    for (let i = 0; i < count; i++) {
+      window.tablet.database_stmt(JSON.stringify({
+        stmt: 'insert into projects (name,version,deleted,json,thumbnail,mtime) values (?,?,?,?,?,?)',
+        values: [`Prova ${i}`, 'iOSv01', 'NO', '{}',
+          JSON.stringify({ md5: 'svglibrary/JuniorBot.svg', pagecount: 1 }), '1'],
+      }));
+    }
+    return window.tablet.flushStorage();
+  }, n);
+  await page.reload();
+  await expect(projectThumbs(page)).toHaveCount(n);
+  await page.waitForTimeout(300);
+}

@@ -452,6 +452,13 @@ export default class SVGTools {
         case 'path':
             box = SVGTools.getPathBox(elem).expandBy(SVGTools.getPenWidthForm(elem));
             break;
+        case 'rect': // junior: Junior esta fet amb <rect>; sense aixo es guardava retallat
+            box.x = Number(elem.getAttribute('x'));
+            box.y = Number(elem.getAttribute('y'));
+            box.width = Number(elem.getAttribute('width'));
+            box.height = Number(elem.getAttribute('height'));
+            box = box.expandBy(SVGTools.getPenWidthForm(elem));
+            break;
         case 'line':
             var x1 = Number(elem.getAttribute('x1'));
             var x2 = Number(elem.getAttribute('x2'));

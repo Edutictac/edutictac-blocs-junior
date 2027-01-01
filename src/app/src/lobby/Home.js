@@ -83,6 +83,7 @@ export default class Home {
     static handleTouchStart (e) {
         Home.dragging = false;
         Home.holding = false;
+        clearTimeout(timeoutEvent); // junior: un dit abandonat no ha de deixar el temporitzador viu
         // if ((t.nodeName == "INPUT") || (t.nodeName == "FORM")) return;
         var mytarget = Home.getMouseTarget(e);
         if ((mytarget != Home.actionTarget) && Home.actionTarget && (Home.actionTarget.childElementCount > 2)) {
@@ -103,6 +104,10 @@ export default class Home {
                 }
             };
             timeoutEvent = setTimeout(repeat, 500);
+            // junior: si el dit s'abandona (scroll, segon dit), el mouseup arriba a document i no al marc
+            document.addEventListener('mouseup', function () {
+                clearTimeout(timeoutEvent);
+            }, {capture: true, once: true});
         }
         Home.scrolltop = document.body.scrollTop;
     }

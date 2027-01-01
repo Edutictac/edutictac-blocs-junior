@@ -8,6 +8,7 @@ import Sprite from '../engine/Sprite';
 import iOS from '../../iPad/iOS';
 import IO from '../../iPad/IO';
 import Paint from '../../painteditor/Paint';
+import Localization from '../../utils/Localization';
 import SVG2Canvas from '../../utils/SVG2Canvas';
 import {frame, gn, newHTML, scaleMultiplier, getIdFor,
     isAndroid, setProps, setCanvasSize} from '../../utils/lib';
@@ -398,10 +399,10 @@ export default class Project {
 
     static prepareToSave (id, whenDone) {
         if (saving) {
-            Alert.open(frame, gn('flip'), 'Waiting', '#28A5DA');
+            Alert.open(frame, gn('flip'), Localization.localize('ALERT_WAITING'), '#28A5DA');
             Project.waitUntilSaved(id, whenDone);
         } else {
-            Alert.open(frame, gn('flip'), 'Saving', '#28A5DA');
+            Alert.open(frame, gn('flip'), Localization.localize('ALERT_SAVING'), '#28A5DA');
             Project.save(id, whenDone);
         }
     }

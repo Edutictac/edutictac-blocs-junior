@@ -236,18 +236,29 @@ export default class iOS {
         }
     }
 
-    static volume (fcn) {
+    static volume (fcn, onError) {
         var result = tabletInterface.recordsound_volume();
-        if (fcn) {
+        if (result < 0 && onError) {
+            onError();
+        } else if (fcn) {
+            fcn(result);
+        }
+    }
+
+    // junior: a la web, gravar i reproduir son operacions asincrones
+    static whenReady (result, fcn) {
+        if (!fcn) {
+            return;
+        }
+        if (result && result.then) {
+            result.then(fcn);
+        } else {
             fcn(result);
         }
     }
 
     static startplay (fcn) {
-        var result = tabletInterface.recordsound_startplay();
-        if (fcn) {
-            fcn(result);
-        }
+        iOS.whenReady(tabletInterface.recordsound_startplay(), fcn);
     }
 
     static stopplay (fcn) {
@@ -258,10 +269,7 @@ export default class iOS {
     }
 
     static recorddisappear (b, fcn) {
-        var result = tabletInterface.recordsound_recordclose(b);
-        if (fcn) {
-            fcn(result);
-        }
+        iOS.whenReady(tabletInterface.recordsound_recordclose(b), fcn);
     }
 
     // Record state
@@ -376,10 +384,19 @@ export default class iOS {
         var go = function () {
             window.location.href = url;
         };
+        iOS.flushStorage(go);
+    }
+
+    static flushStorage (fcn) {
+        var done = function () {
+            if (fcn) {
+                fcn();
+            }
+        };
         if (tabletInterface && tabletInterface.flushStorage) {
-            tabletInterface.flushStorage().then(go, go);
+            tabletInterface.flushStorage().then(done, done);
         } else {
-            go();
+            done();
         }
     }
 

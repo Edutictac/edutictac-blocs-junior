@@ -14,6 +14,7 @@ let error = false;
 let dialogOpen = false;
 let timeLimit = null;
 let playTimeLimit = null;
+let saving = false;
 
 export default class Record {
     static get available () {
@@ -199,14 +200,17 @@ export default class Record {
 
     // Start playing the sound and switch UI appropriately
     static startPlaying () {
-        iOS.startplay(Record.timeOutPlay);
         Record.toggleButtonUI('play', true);
         isPlaying = true;
+        iOS.startplay(Record.timeOutPlay);
     }
 
     // Gets the sound duration from iOS and changes play UI state after time
     static timeOutPlay (timeout) {
-        if (parseInt(timeout) < 0) {
+        if (!isPlaying) {
+            return; // junior: s'ha parat abans que comencara a sonar
+        }
+        if (!(timeout > 0)) {
             timeout = 0.1; // Error - stop playing immediately
         }
         playTimeLimit = setTimeout(function () {
@@ -273,6 +277,9 @@ export default class Record {
 
     // Press OK (check)
     static saveSoundAndClose () {
+        if (saving) {
+            return; // junior: un segon toc mentre es guarda duplicaria el bloc de so
+        }
         if (error || !recordedSound) {
             Record.killRecorder();
         } else {
@@ -289,7 +296,16 @@ export default class Record {
     }
 
     static closeContinueSave () {
-        iOS.recorddisappear('YES', Record.registerProjectSound);
+        saving = true;
+        iOS.recorddisappear('YES', function (result) {
+            saving = false;
+            // junior: si no s'ha gravat res, no crea un bloc de so buit
+            if (result == 'error') {
+                Record.tearDownRecorder();
+            } else {
+                Record.registerProjectSound();
+            }
+        });
     }
 
     static closeContinueRemove () {
